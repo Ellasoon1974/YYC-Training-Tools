@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSA Demo Session 销售流程 · Step by Step</title>
+<style>
+:root{
+  --navy:#1f2a44; --ink:#2b3445; --muted:#6b7385; --line:#e3e6ec; --bg:#f5f6f9; --card:#fff;
+  --trust:#3b6fb6; --trust-bg:#eaf1fb;
+  --disc:#6b4fa3; --disc-bg:#f1edf9;
+  --soft:#1e8a6e; --soft-bg:#e7f5f0;
+  --hard:#c4452f; --hard-bg:#fcece8;
+  --ctrl:#b07a12; --ctrl-bg:#fbf3e2;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+header{background:var(--navy);color:#fff;padding:18px 28px}
+header .team{font-size:12px;letter-spacing:.08em;opacity:.75;text-transform:uppercase}
+header h1{margin:4px 0 2px;font-size:22px;font-weight:600}
+header p{margin:0;font-size:13px;opacity:.8}
+.flow{display:flex;gap:4px;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.flow button{flex:1;min-width:86px;border:0;border-top:4px solid;background:#fafbfc;padding:8px 6px 6px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;text-align:left;border-radius:0 0 6px 6px}
+.flow button b{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.flow button.active{background:var(--navy);color:#fff}
+.flow button.active b{color:#cfd6e6}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 28px 0;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+main{max-width:980px;margin:18px auto 40px;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px 30px;margin-bottom:18px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.stepno{font-size:13px;color:var(--muted);font-weight:600}
+.card h2{margin:2px 0 6px;font-size:22px;color:var(--navy)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;color:var(--c);background:var(--cb);margin-right:6px}
+.time{font-size:13px;color:var(--muted);white-space:nowrap;border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+.goal{border-left:4px solid var(--c);background:var(--cb);padding:10px 14px;border-radius:0 6px 6px 0;margin:16px 0}
+h3{font-size:14px;margin:20px 0 8px;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+ul.points{margin:0;padding-left:20px}
+ul.points li{margin:4px 0}
+.script{background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;font-size:14.5px}
+.script .who{font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:2px}
+.sell{border:1.5px dashed var(--c);background:var(--cb);border-radius:8px;padding:12px 16px;margin:14px 0}
+.sell .lbl{font-weight:700;color:var(--c);font-size:13px}
+.coach{background:#fff8e6;border:1px solid #f0dca8;border-radius:8px;padding:12px 16px;margin:14px 0}
+.coach .lbl{font-weight:700;color:#8a6200;font-size:13px}
+.coach ul{margin:6px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#f3f4f7;font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.total td{font-weight:700;background:#eef6f2}
+.timeline{display:flex;justify-content:space-between;position:relative;margin:14px 6px 4px;font-size:12.5px;text-align:center}
+.timeline::before{content:"";position:absolute;top:9px;left:4%;right:4%;height:2px;background:#ccd2dc}
+.timeline div{position:relative;flex:1}
+.timeline i{display:block;width:14px;height:14px;border-radius:50%;margin:2px auto 4px;background:var(--soft)}
+.check{background:var(--trust-bg);border-radius:8px;padding:12px 16px;margin-top:16px}
+.check .lbl{font-weight:700;color:var(--trust);font-size:13px}
+.check details{margin-top:6px}
+.check summary{cursor:pointer;color:var(--trust);font-size:13px}
+.nav{display:flex;justify-content:space-between;gap:10px}
+.nav button{font:inherit;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--navy);font-weight:600}
+.nav button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.nav button:disabled{opacity:.35;cursor:default}
+.toolbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}
+.toolbar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.intro p{margin:6px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ask{border:1px solid var(--line);border-radius:10px;margin:16px 0;overflow:hidden}
+.ask .ahead{background:var(--navy);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
+.ask .ahead small{font-weight:400;opacity:.8}
+.ask .cat{padding:8px 16px;background:#f3f4f7;font-weight:700;font-size:13px;color:var(--navy);border-top:1px solid var(--line)}
+.ask .cat span{font-weight:400;color:var(--muted);margin-left:6px}
+.q{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+.q input{margin-top:5px;width:16px;height:16px;accent-color:var(--soft)}
+.q .qt{font-weight:600}
+.q .how{background:#f7f8fa;border-radius:6px;padding:6px 10px;margin:5px 0;font-size:14px}
+.q .how::before{content:"怎样问：";font-weight:700;color:var(--muted);font-size:12px}
+.q .why{font-size:13px;color:var(--muted)}
+.q .why::before{content:"→ ";color:var(--soft);font-weight:700}
+.q.done .qt{text-decoration:line-through;color:var(--muted)}
+.src{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:1px}
+.src.ck{background:#e6ebf5;color:var(--navy)}
+.src.vd{background:var(--disc-bg);color:var(--disc)}
+.src.nw{background:var(--ctrl-bg);color:var(--ctrl)}
+.key{border:2px solid var(--navy);border-radius:8px;padding:10px 16px;margin:14px 0;background:#fff}
+.key .lbl{font-weight:700;color:var(--navy);font-size:13px}
+.key ol{margin:4px 0 0;padding-left:20px}.key li{margin:3px 0}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sheet .it{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 14px;background:#fff;break-inside:avoid}
+.sheet .it h4{margin:0 0 4px;font-size:15px;color:var(--navy)}
+.sheet .it h4 small{color:var(--muted);font-weight:600;margin-right:6px}
+.sheet ol{margin:0;padding-left:18px;font-size:13.5px}.sheet li{margin:2px 0}
+.gold h3{margin-top:26px}
+.gl{border-left:4px solid var(--c);background:var(--cb);border-radius:0 8px 8px 0;padding:9px 14px;margin:8px 0}
+.gl b{display:block;font-size:15.5px;color:var(--navy)}
+.gl span{font-size:13px;color:var(--muted)}
+.rs{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);border-radius:8px;margin:8px 0;overflow:hidden}
+.rs .s{background:#f3f4f7;padding:10px 12px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.rs .s small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.rs .r{padding:10px 14px;font-size:14.5px}
+.rs .r span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+.avoid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.avoid div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.avoid .x{color:var(--hard);font-weight:700}.avoid .o{color:var(--soft);font-weight:700}
+@media(max-width:700px){.rs{grid-template-columns:1fr}.avoid{grid-template-columns:1fr}}
+@media(max-width:700px){.sheet{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;padding:12px 28px 0;background:#fff;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);border-bottom:0;background:#f3f4f7;color:var(--muted);padding:9px 16px;border-radius:8px 8px 0 0;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wk{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;margin:14px 0;overflow:hidden}
+.wkh{background:var(--cb);padding:10px 14px;font-size:15px}.wkh b{color:var(--c);margin-right:10px}
+.wk table{margin:0}.wk td{border-left:0;border-right:0;vertical-align:top}
+.wkp{padding:8px 14px;font-size:13.5px;font-weight:600;color:var(--soft);background:#fafbfc}
+.rcards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rc{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
+.rch{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.rch b{display:block;font-size:16px;color:var(--navy)}.rch small{color:var(--muted)}
+.rid{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.rbg{font-size:14px;margin:6px 0}
+.rlbl{font-size:12px;font-weight:700;color:var(--muted);margin-top:8px}
+.rsay{background:#fcece8;border-radius:6px;padding:5px 10px;margin:4px 0;font-size:14px}
+.rc details{margin-top:8px}.rc summary{cursor:pointer;color:var(--soft);font-weight:600;font-size:14px}
+.rc ul{margin:6px 0;padding-left:20px;font-size:14px}.rc li{margin:3px 0}
+.rpass{margin-top:8px;font-size:13px;background:var(--trust-bg);border-radius:6px;padding:6px 10px}
+.sinfo{display:flex;gap:14px;flex-wrap:wrap}.sinfo label{font-size:14px;font-weight:600}
+.sinfo input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;margin-left:4px}
+.score tr.sec td{background:#f3f4f7;font-weight:700;color:var(--navy)}
+.score .sc{width:56px;text-align:center}.score input{accent-color:var(--navy)}
+.must{color:var(--hard);font-weight:700}
+.sres{margin-top:12px;padding:12px 16px;border-radius:8px;background:#f3f4f7;font-size:15px}
+.sres.ok{background:var(--soft-bg);color:var(--soft)}.sres.no{background:var(--hard-bg);color:var(--hard)}
+.tb{font:inherit;font-size:13px;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+@media(max-width:700px){.rcards{grid-template-columns:1fr}.tabs{padding-left:16px}}
+@media print{.tabs{display:none}}
+@media(max-width:700px){.cols{grid-template-columns:1fr}.card{padding:20px}header,.flow,.legend{padding-left:16px;padding-right:16px}}
+@media print{.flow,.nav,.toolbar,.legend{display:none}.card{break-inside:avoid;border:0;padding:10px 0}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" style="color:#cfd6e6;font-size:12px;text-decoration:none;display:inline-block;margin-bottom:6px">← YYC BD 培训工具</a>
+  <div class="team">Southern Sharp Team · YYC Sales & Marketing</div>
+  <h1>WSA Demo Session 销售流程 · Step by Step</h1>
+  <p>根据 Ella 的真实 Demo Session 录音整理（约 2.5 小时，已成交）· 每一步：要讲什么、该问什么、怎样问、Soft Sell / Hard Sell 在哪里带入</p>
+</header>
+<div class="legend">
+  <span style="--c:var(--trust)">建立信任</span>
+  <span style="--c:var(--disc)">问诊 Discovery</span>
+  <span style="--c:var(--ctrl)">顾问建议（给价值）</span>
+  <span style="--c:var(--soft)">Soft Sell（教育 + 埋种子）</span>
+  <span style="--c:var(--hard)">Hard Sell（报价 + 成交）</span>
+</div>
+<nav class="tabs" id="tabs">
+  <button data-m="steps" class="on">📘 Step by Step</button>
+  <button data-m="path">🗓 学习路线</button>
+  <button data-m="cards">🎭 Roleplay 练习卡</button>
+  <button data-m="score">✅ 评分表</button>
+  <button data-m="short">⏱ 精简版 60–90 分钟</button>
+</nav>
+<nav class="flow" id="flow"></nav>
+<main>
+  <div class="toolbar"><button id="allBtn">显示全部步骤（打印用）</button></div>
+  <div id="view"></div>
+  <div class="nav" id="nav">
+    <button id="prev">← 上一步</button>
+    <button id="next" class="primary">下一步 →</button>
+  </div>
+</main>
+
+<script>
+const T={
+  trust:{n:"建立信任",c:"var(--trust)",b:"var(--trust-bg)"},
+  disc:{n:"问诊 Discovery",c:"var(--disc)",b:"var(--disc-bg)"},
+  ctrl:{n:"顾问建议",c:"var(--ctrl)",b:"var(--ctrl-bg)"},
+  soft:{n:"Soft Sell",c:"var(--soft)",b:"var(--soft-bg)"},
+  hard:{n:"Hard Sell",c:"var(--hard)",b:"var(--hard-bg)"}
+};
+const S=(who,txt)=>`<div class="script"><span class="who">${who}</span>${txt}</div>`;
+// src: 数字 = WSAD 筹备 Checklist 题号；"t" = 团队话术；"v" = Ella 录音；"n" = 建议新增
+const Q=(src,q,how,why)=>({src,q,how,why});
+
+const steps=[
+{ short:"总览", type:"trust", title:"整个流程总览", intro:true },
+
+/* ---------- STEP 1 ---------- */
+{ short:"开场连接", type:"trust", title:"开场 & 连接", time:"录音开始前",
+  goal:"让客户放松，从他上过的 4 小时课程切入，了解他对 YYC 有多熟、为什么会来——这是整场对话的起点。",
+  key:["请客户开 camera，确认今天有足够时间","先问：第一次上我们的课程吗？为什么选这个课题？","简单讲今天流程：先了解你的公司 → 带你看 Power Cash Report"],
+  points:["自我介绍，请客户开 camera","确认今天的时间（Ella 这场约 2.5 小时，至少预留 1.5–2 小时）","用团队话术的 2 题连接：第一次上课吗？为什么选这个课题？","讲清楚今天的流程：先了解公司，再看 Power Cash Report"],
+  ask:[{cat:"开场连接",note:"团队标准问法，一字不改",items:[
+    Q("t","是不是第一次上我们的课程","今天的Complimentary session is because u attended our 4hours webinar 【课程名字】，请问一下你是第一次上我们的课程吗？还是之前都有接触过我们？","知道客户对 YYC 有多熟——第一次接触要多建立信任；老客户可以直接连回之前的课程。"),
+    Q("t","为什么选择参加这个课题","那为什么会选择参加我们4hours【课程名字】的课题的？","客户选课的原因 = 他最在意的问题，后面讲报告和 Hard sell 时连回来。"),
+    Q("n","确认时间","今天我们大概需要一个半到两个小时，你时间 OK 吗？","先锁定时间，避免中途被打断。")]}],
+  scripts:[S("销售","老板，今天我们会先多了解一下你的公司，然后带你看我们用你公司数字做的 Power Cash Report。")],
+  coach:["这一段录音里没有录到，以团队话术为准。"],
+  check:{q:"开场要先问的 2 个问题是什么？",a:"① 是不是第一次上我们的课程 ② 为什么选择参加这个 4 小时课题。"}},
+
+/* ---------- STEP 2 ---------- */
+{ short:"问诊", type:"disc", title:"问诊：了解生意 & 数字（边问边给建议）", time:"00:00 – 19:45",
+  goal:"按 Checklist 了解生意模式、赚钱结构、业绩和账务。Ella 的做法是边问边给专业观察——客户会觉得\"这个人真的看懂我的账\"。",
+  key:["按 Checklist #1–#12 问：生意 → 赚钱结构 → 业绩 → 员工股东 → 看账习惯","边问边给观察：生意模式（GP 以上）vs 管理模式（GP 以下）","问敏感问题先讲清楚立场：「我们是看怎么帮你，只是要带你看事实」"],
+  points:["先问容易回答的：做什么、什么时候开始、客户是谁","再问数字：哪个产品最赚钱、主要客户、营业额 & 目标","问的同时给观察（Ella 的例子）：建议把 trading 和 contract 收入分开记，才看得到哪一块赚钱","营业额成长慢、但成本没增加 → 问账有没有全部入齐（用不指责的方式）","讲清楚：GP 以上是你的生意模式；GP 以下是你的管理模式（花钱能力）","提醒成本：人工每年会涨、贷款和车贷的 finance cost","直接员工（direct labour）应该放在成本里，GP 才看得准"],
+  ask:[{cat:"A. 生意基本资料",note:"先问容易回答的，让客户放松",items:[
+    Q(1,"Business Nature 详细内容","老板，可以跟我详细讲一下你们主要做什么吗？新工程多，还是装修住家和店面多？","后面 CCC、Power of One 的例子都要用他的行业来讲。"),
+    Q(2,"何时开始创业","公司是什么时候开的？之前有没有做 sole proprietor？为什么后来转 Sdn Bhd？","了解公司阶段；转 Sdn Bhd 的原因（有人检查、更有规模、税率较低）可以顺便肯定他。"),
+    Q(3,"B2B 还是 B2C","你的客户是直接的 owner 多，还是 ID / 设计师介绍的多？比例大概多少？","客户来源决定议价能力和收钱速度（Step 7、9）。"),
+    Q(4,"有多少 SKU","你们除了做工程，也有卖材料 / 产品吗？大概有多少种？","有 trading 就要看 inventory（Step 3 555 簿子）。")]},
+   {cat:"B. 赚钱结构",note:"看老板有多了解自己的数字",items:[
+    Q(5,"哪个服务 / 产品带来最高利润","哪一种 project 对你来讲利润最高？shopping mall、商业还是 residential？","Step 9 讲提价时用这个 project 类型举例。"),
+    Q(6,"老板知道哪个产品利润率最高、多少 %","做工程跟卖东西，大概各占多少？利润率差多少？","老板答不出 = 痛点：账混在一起看不到 → 建议分开记。"),
+    Q(7,"有多少主要客户（新销售 / 回购）","你主要有多少个客户？会不会重复找你？比如 shopping mall 几年要装修一次。","Step 7 讲 core customer（好客户 vs 不好的客户）。"),
+    Q(8,"有销售与市场团队吗？sales 月目标多少","你们有自己的 marketing team 吗？还是全部靠转介绍？你觉得你的行业需要吗？","全靠转介绍 → Step 4 带出 marketing（小红书、拍完工照片）。")]},
+   {cat:"C. 业绩",note:"营业额比较敏感，用\"大概\"来问",items:[
+    Q(9,"2025 营收 / 2026 营收（on track？）","2025 年大概做了多少？2026 年原本目标多少？现在有 on track 吗？什么原因——市场还是内部？","Step 8：要做到目标，后面要准备多少 working capital。")]},
+   {cat:"D. 员工、股东 & 看账习惯",items:[
+    Q(10,"员工人数","真正是你的员工有多少个？外面的 subcon 不算。本地还是外劳？有几个工头？","Step 4 人的问题；direct labour 要算进成本。"),
+    Q(11,"有多少股东","股东方面就是你们两位吗？","夫妻 / 家族股东 → Step 10 股东方向、Vision class。"),
+    Q(12,"有做 review account 吗（多久一次）","你一个月会看账几次？账是你自己做，还是交给别人？做好 P&L 通常要多久？","老板很少看账 → 马上带出 Step 3 555 簿子。"),
+    Q("v","账有没有全部入齐","我可以问吗？账是正常做的吗？还是有一些没放进去？我不是来查你的，我们是看怎么样去帮你，只是我要带你去看事实。","数字不真实，后面的报告就没有意义。语气一定要软。")]}],
+  scripts:[S("销售","我建议你把单纯卖东西的收入跟做工程的收入分开记。这样你才看得到到底是哪一块在赚钱。"),
+           S("销售","GP，就是 sales 减掉 cost，这是你的生意模式。GP 下面是你的管理模式——你的花钱能力，有没有乱花钱，有没有花在对的地方。"),
+           S("销售","我可以问吗？账是正常做的吗？我不是来查你的，我们是看怎么样去帮你，只是我要带你去看事实。"),
+           S("销售","你的工作很靠手艺。如果有一天你不想做了，要卖这间公司，它可能不值钱——因为所有东西都在你身上。")],
+  sell:{t:"soft",x:"问诊时给的观察（账分开记、GP 以上 / 以下、公司价值靠老板一个人）都是在埋种子：老板会开始觉得\"我需要更懂我的数字\"。"},
+  coach:["边问边给建议很有效，但要控制时间——Ella 这场问诊加建议约 1 小时，新人建议先把问题问完，建议挑最重要的 1–2 个讲。","每个答案都记下来，特别是数字（营业额、目标、员工人数），后面讲报告要连回来。"],
+  check:{q:"GP 以上和 GP 以下分别代表什么？",a:"GP 以上 = 生意模式；GP 以下 = 管理模式（老板的花钱能力）。"}},
+
+/* ---------- STEP 3 ---------- */
+{ short:"555 簿子", type:"ctrl", title:"给价值：555 簿子（老板每周要看的数字）", time:"19:49 – 32:40",
+  goal:"老板不是每个月看账，就教他每个礼拜写下几样关键数字。这是整场里第一个\"马上可以用\"的价值。",
+  key:["老板不能每月关账，至少每个礼拜写下关键数字，跟上个礼拜比","① 新生意 / 开了多少 invoice ② Inventory ③ Aging（谁欠你钱）④ Payroll ⑤ Monthly commitment ⑥ Bank balance","「老板，看跟写有分别吗？」——写下来你才会问自己为什么"],
+  extra:`<h3>555 簿子 · 每个礼拜写下来，跟上个礼拜比</h3>
+   <table><tr><th>#</th><th>要写的数字</th><th>要问自己的问题</th></tr>
+   <tr><td>1</td><td>新生意 / 开了多少 invoice</td><td>有没有新生意进来？钱收得多快，取决于多快出 invoice。</td></tr>
+   <tr><td>2</td><td>Inventory 存货</td><td>比上个礼拜多了吗？没有 project，为什么买多了货？</td></tr>
+   <tr><td>3</td><td>Aging（谁欠你钱）</td><td>有没有烂账？欠的钱越来越多还是越来越少？大客户几号还钱？</td></tr>
+   <tr><td>4</td><td>Payroll / Direct labour</td><td>没有 project，为什么还要保持这么多人？project 有没有规划好，避免 OT？</td></tr>
+   <tr><td>5</td><td>Monthly commitment</td><td>薪水、租金、银行——每个月一定要付多少？</td></tr>
+   <tr><td>6</td><td>Bank balance</td><td>银行户口的钱够不够付第 5 项？不够要去哪里找？</td></tr></table>`,
+  points:["老板在外面跑，很少知道里面发生什么事——555 簿子就是他的仪表板","不需要真的买一本本子，写下关键数字就可以","重点不是数字本身，是\"这个礼拜跟上个礼拜比\"","收钱：了解大客户的还钱日期（例：15 号、20 号），14 号前就先问 payment","买货也要货比三家：一个高价、一个低价来比"],
+  ask:[{cat:"了解老板看数字的习惯",items:[
+    Q(13,"每月固定支出承诺","老板，你一个月的固定开销大概多少？薪水、租金、银行加起来。","555 簿子第 5 项；Step 9 讲 overheads；Step 11 比较每月 RM1,408。"),
+    Q("v","谁欠你钱","现在外面还有多少钱没收回来？跟去年比多了还是少了？","Aging 越来越多 = 收钱出问题（Step 7 CCC）。"),
+    Q("v","看跟写有分别吗","老板，看跟写有分别吗？","让老板自己说出\"写下来会想为什么\"。"),
+    Q("v","买货有没有比价","买材料的时候，你有没有货比三家？","带出成本控制（Step 9 降低 direct cost）。")]}],
+  scripts:[S("销售","老板，如果你没办法每个月关到账，你能不能每个礼拜写下这五样东西？第一，这个礼拜有没有新生意进来，开了多少 invoice——因为我的钱收得多快，取决于我多快出 invoice。"),
+           S("销售","你不去追钱，人家就会把你的单压到最后。他只会先还追得最积极的人。"),
+           S("销售","老板，看跟写有分别吗？有。你写下来，你就不会乱买货，因为你会问自己：为什么？")],
+  sell:{t:"soft",x:"先给价值、不提产品。老板马上感觉到\"这些人真的懂生意\"，后面讲 WSA 的时候他才愿意听。"},
+  coach:["这一段 Ella 给的是完整版——6 样数字，新人一定要讲完整。","举例要用客户自己的数字（例：Aging 从去年到今年增加了多少）。"],
+  check:{q:"555 簿子要写哪 6 样？",a:"① 新生意 / invoice ② Inventory ③ Aging（谁欠你钱）④ Payroll / Direct labour ⑤ Monthly commitment ⑥ Bank balance。"}},
+
+/* ---------- STEP 4 ---------- */
+{ short:"老板 & 人", type:"ctrl", title:"老板本人 & 人的问题：Right person on the right seat", time:"32:40 – 62:40",
+  goal:"了解老板的工作范畴、喜欢和不喜欢做的事，找出他最累的地方（通常是管人 / operation）——这就是 WSA 人才、生意模式 module 可以帮他的地方。",
+  key:["问 #14–16：老板负责什么？最喜欢什么？做得到但最花精力的是什么？","带出 right person on the right seat：有没有人可以取代你不想做的事？","Marketing：把你自豪的作品拍下来，用 AI 做小视频——这就是差异化"],
+  points:["问老板：你最喜欢做什么？最不喜欢、最花精力的是什么？（Ella 这场：老板最累的是安排工作、管员工）","有没有人可以取代 operation management？","工头激励：用 project 预算来分——\"这个 project 要有 100 千利润，做到了大家分\"（先自己算、观察两个月，不要先讲出去）","找人：去观察别人公司的工头；看两种人——愿意做的人、缺少机会的人","一定要有诚信（integrity）；要有 standby 的人（A 不行，B 顶上）","看远一点：现在有家庭、员工、孩子——如果你不做了，谁可以带这间公司？","Marketing 不吃力：每次做完拍照，丢给 AI 做小视频，放小红书"],
+  ask:[{cat:"E. 老板本人",note:"Checklist #14–16",items:[
+    Q(14,"老板的工作范畴","老板，你平时在公司主要负责什么？接 project、见客户、管员工，全部都是你吗？","老板什么都做 → Step 9 \"24 小时\" 框架。"),
+    Q(15,"老板比较喜欢哪部分（strength）","其实你最喜欢做的是什么？在生意里面，你最想做的是哪一部分？","肯定强项，建立好感。"),
+    Q(16,"老板比较不喜欢哪部分（做得到但很花精力）","哪一部分是你做得到，但很花精力、最不喜欢的？有没有人可以取代你这个东西？","这就是 WSA 可以帮他建立系统的地方——Step 11 连回来。")]},
+   {cat:"深入问题",items:[
+    Q("v","工头的问题","你的工头里面，谁比较可以带人？如果他们不听话，你有 standby 的人吗？","带出 right person on the right seat、人才 module。"),
+    Q("v","做生意的目的","做生意有两种：做大、或者小而美。你做生意的目的是什么？","了解方向——连到 Vision（Step 10）。"),
+    Q("v","Marketing","你做完的 project，有拍下来放上网吗？","全靠转介绍 → 永远被压价；有作品集 → 有差异化。")]}],
+  scripts:[S("销售","老板，你是公司的车头。你可以忙其他小东西，但首要的是：有没有把对的人放在对的位置——right person on the right seat。"),
+           S("销售","你可以看两种人：一是愿意做的人，二是缺少机会的人。愿意做的人要的薪水不一样；缺少机会的人，可能是我们可以接纳的。"),
+           S("销售","你现在跟以前不一样了，你有家庭、有生意、有孩子、有员工，你要想远一点。"),
+           S("销售","你很自豪的作品，就把它拍下来放上去，用 AI 做个小视频就可以了。不然你去拿 project 的时候，永远是被人家压价：你便宜我就给你。")],
+  sell:{t:"soft",x:"\"这些东西你可以跟我们学\"——人才策略（right person right seat、激励制度）和生意模式（marketing、差异化）都是 WSA 的内容。在这里先点到，不报价。"},
+  coach:["这一段是顾问式聊天，最能建立信任，但也最花时间（Ella 这场约 30 分钟）。新人建议抓 1–2 个老板最痛的点深入就好。","给建议时用\"我的想法是…\"、\"你可以先试一个 project\"，不要说教。"],
+  check:{q:"找人时可以看哪两种人？",a:"① 愿意做的人 ② 缺少机会的人。"}},
+
+/* ---------- STEP 5 ---------- */
+{ short:"阿拉丁神灯", type:"disc", title:"阿拉丁神灯 & 过渡到 Power Cash", time:"62:40 – 64:55",
+  goal:"让客户亲口说出今天最想解决的问题——这句话就是 Hard sell 时最有力的理由。然后用 open-minded 过渡句进入报告。",
+  key:["#17：「我给你一个愿望，阿拉丁神灯——你想解决什么？」记下原话","「其实没有一个行业是不缺钱的」→ 连到 Power Cash","过渡句：「那，我们接下来会进入我们的POWER CASH 环节，我需要你be Open minded」"],
+  points:["问阿拉丁神灯，记下客户原话（Ella 这场：没有方向、生意模式、钱）","回应客户的答案，连到\"钱\"：不管要做大、还是保持、还是请人，都关系到钱","用 open-minded 过渡句进入 Power Cash"],
+  ask:[{cat:"F. 期望 & 开放心态",items:[
+    Q(17,"客户参加 session 的目的 / 期望 / Aladin","老板，你今天参加我们这个 session，想解决什么问题？我给你一个愿望——阿拉丁神灯听过吗？你想解决什么？","客户亲口讲的痛点 = Step 11 Hard sell 要连回去的理由。一定要记下原话！"),
+    Q(18,"Open minded（进入 Power Cash 之前）","那，我们接下来会进入我们的POWER CASH 环节，我需要你be Open minded","过渡句 + 取得客户的小承诺。")]}],
+  scripts:[S("销售","我觉得你是没有方向了，是吗？你做生意的方向。"),
+           S("销售","不管要做大生意还是要保持、要请人也好，都是关系到钱。其实没有一个行业是不缺钱的，我也想要更多的钱。"),
+           S("销售（过渡句）","那，我们接下来会进入我们的POWER CASH 环节，我需要你be Open minded")],
+  coach:["阿拉丁神灯的答案要原句写下来，Hard sell 时说：\"你刚才说你希望____\"。"],
+  check:{q:"为什么要记下阿拉丁神灯的原话？",a:"客户自己讲的痛点，是 Hard sell 时最有说服力的理由。"}},
+
+/* ---------- STEP 6 ---------- */
+{ short:"打开报告", type:"trust", title:"打开 Power Cash Report", time:"64:55 – 67:50",
+  goal:"讲清楚这份报告的价值和稀缺性（只有两种客户才有），然后说明今天只看 3 样。",
+  key:["只有两种人拿得到：Audit 客户（账要合理）和 WSA 客户","报告就是公司的成绩单——用颜色告诉你好跟不好","今天只看 3 样：CCC、Working Capital、Power of One"],
+  points:["先问：同事有跟你讲过 Power Cash 吗？","两种客户：① Audit 客户——当然账要合理，不然做出来是假的 ② WSA 客户——教你看账、找方向、优化，包括股东的问题","今天只看 3 样：CCC、Working Capital、怎样用数字去进步（Power of One）","先带一下 summary：营业额对比去年、GP margin"],
+  ask:[{cat:"确认",items:[
+    Q("v","有听过 Power Cash 吗","这个我不晓得我同事有没有跟你讲过——Power Cash？","了解客户知道多少。"),
+    Q("v","老板通常看什么","老板拿到 report，你觉得你会看什么？","大部分只看 profit——带出\"成绩单要看颜色和数字\"。")]}],
+  scripts:[S("销售","这个 report 我们叫 Power Cash，只有两种人可以拿到。第一种是我们的 Audit 客户——当然他的账要合理，要不然我做这个东西是假的，只是安慰你、安慰我而已。"),
+           S("销售","第二种是上我们成功企业学的客户。我们会教你怎么去看公司的账，怎么做好它，找到公司的方向，怎么去优化，尤其是股东上面的问题。"),
+           S("销售","今天我只会带你看三个：一、你的 CCC；二、你的 working capital；三、知道了自己的数据之后，怎么样在钱的角度去优化、去进步。")],
+  sell:{t:"soft",x:"\"完整报告只有 Audit / WSA 客户才有\" + \"WSA 会教你看账、找方向、处理股东问题\" = 第一次清楚点出 WSA 的价值。"},
+  check:{q:"哪两种客户可以拿到完整的 Power Cash Report？",a:"Audit 客户（账要合理）和 WSA 客户。"}},
+
+/* ---------- STEP 7 ---------- */
+{ short:"CCC", type:"soft", title:"CCC 现金周转期 + Soft Sell「钱财战略」", time:"67:50 – 76:34",
+  goal:"用心脏比喻解释 CCC，对比去年和今年，让老板看到自己退步了多少天、要自己顶多少钱——再带出\"CCC 要设计\"和 core customer。",
+  key:["心脏比喻 → 对比两年：「你退步了 17 天——这 17 天是你自己顶的」","「以前你做得到 3 天，能不能先回到你本来做得到的？」","Soft sell：钱财战略教 2 件事——设计 CCC + 找出 core customer（好客户 vs 不好的客户）"],
+  extra:`<h3>示范数字（装修工程客户 · 服务业）</h3>
+   <table><tr><th></th><th>完工</th><th>还供应商</th><th>收回钱</th><th>CCC</th></tr>
+   <tr><td>2024</td><td>Day 43</td><td>Day 51</td><td>Day 54</td><td class="n"><b>3 天</b></td></tr>
+   <tr><td>2025</td><td>Day 43</td><td>Day 46*</td><td>Day 66</td><td class="n"><b>20 天</b></td></tr></table>
+   <p style="font-size:13px;color:var(--muted)">*约数。重点：收钱从 Day 54 拖到 Day 66 → CCC 退步 17 天。</p>`,
+  points:["先问：你有听过什么叫 CCC 吗？","心脏比喻：心脏泵血快，思考和反应就快；慢的话会卡住、会中风","解释：从开工 / 货到 → 还供应商 → 完工 → 收回钱","对比两年：\"你觉得自己进步还是退步？\" → 退步 17 天","点出代价：这 17 天是你自己顶的，这里找钱、那边找钱，你没发现","找原因：收钱变慢（不敢追钱、做多少拿多少）","目标：不要求更好，先回到本来做得到的 3 天","\"所以 CCC Working Capital 这两个东西是要设计的\"——YYC 自己的故事：400 多天 → 缩短"],
+  ask:[{cat:"确认理解",items:[
+    Q("v","知道 CCC 吗","老板，你有听过什么叫 CCC 吗？","先问，再用心脏比喻。"),
+    Q("v","进步还是退步","2025 年对比 2024 年，你觉得你自己进步还是退步？","让老板自己说出\"退步\"。")]},
+   {cat:"挖掘（连回问诊）",items:[
+    Q("v","为什么收钱变慢","为什么现在收钱比以前慢？是客户拖，还是我们没有去追？","连回555 簿子 Aging。"),
+    Q("v","能不能回到以前","以前你可以做到 3 天，要改变什么，才能回到以前？","目标定在\"回到原本\"，客户比较容易接受。"),
+    Q(7,"谁是好客户","你最想要的客户是怎样的？你想做 premium，他们是不是你最想要的客户？","带出 core customer → 钱财战略。")]}],
+  scripts:[S("销售","CCC 就好像我们的心脏一样。心脏泵血快，我的思考能力、反应能力就快；慢的话，就会卡住，分分钟会中风。公司也一样。"),
+           S("销售","你退步了 17 天。你不懂这 17 天是哪里来的——是你自己顶了这 17 天去支撑周转期。你这里找钱、那边找钱，你不会发现，你只会觉得：好像没有钱。"),
+           S("销售","以前你能做到 3 天。我不叫你做得更好，你能不能先回到你本来做得到的？"),
+           S("销售","以前你饿，你要钱；现在不只你饿，很多人看着你要钱。所以 CCC Working Capital 这两个东西是要设计的。")],
+  sell:{t:"soft",x:`<b>带入钱财战略：</b>"在我们成功企业学里面，你可以做两件事：第一，在钱财战略里找出怎么样做好你的 CCC；第二，找出你的 core customer。"<br><br><b>YYC 的故事：</b>"我们以前也一样，从你签我们、做工、到你签 report、到收钱，周转期 400 多天。公司越来越大，不可能一直顶这个资金，所以我们优化了 CCC，让客户先还钱。"<br><br><b>好客户 vs 不好的客户：</b>"好的客户就像好老公：准时还钱、珍惜我们、愿意配合、愿意给 advance payment。不好的客户：又要便宜、又要快、又要特别、又不还钱。接太多不好的客户，员工也会跑。"`},
+  coach:["一定要对比两年的数字，让老板自己说出\"退步\"——比你告诉他更有力。","YYC 故事要讲为什么会 400 多天（服务业：等客户账做好才能开工、做完还要等签名才收钱）。"],
+  check:{q:"钱财战略会教哪 2 件事？",a:"① 设计 / 优化 CCC ② 找出 core customer（好客户 vs 不好的客户）。"}},
+
+/* ---------- STEP 8 ---------- */
+{ short:"Working Capital", type:"soft", title:"Working Capital + Trial Close「你满意吗？」", time:"76:34 – 80:38",
+  goal:"用\"请 sales 带 100 块生意\"的例子，让老板明白生意越大、要准备的钱越多；再用真实数据问：你满意自己的 performance 吗？",
+  key:["「你请我做 sales，我带 100 块生意回来，你要先 stand by 10 块钱给我」","「生意越做越大越辛苦、越不够钱，因为老板不理解 working capital」","Trial close：「这是你真正的数据，你满意你自己的 performance 吗？」"],
+  extra:`<h3>示范数字（装修工程客户）</h3>
+   <table><tr><th></th><th class="n">每 RM100 生意要准备</th></tr>
+   <tr><td>2024</td><td class="n">RM6</td></tr><tr><td>2025</td><td class="n">RM10</td></tr></table>
+   <p style="font-size:13px;color:var(--muted)">公式：(WIP + Receivables − Payables) ÷ Revenue。目标 2.7M → 3.5M，多出来的营业额要多准备约 RM100 千。服务业可以做到越来越低，甚至负数（客户先付钱）。</p>`,
+  points:["例子：你请我跟 Edison 做 sales，我们拿 100 块生意进来，你要先准备 10 块钱","这 10 块不是利润，是支撑你生意模式的钱：WIP（开工先出钱）+ 客户还没还的钱 − 欠供应商的钱","连回目标：要从 2.7M 做到 3.5M，你后面要多找多少钱？找不到就要借，借就有利息","Marginal cash flow：GP margin vs 每 100 块要放的 working capital——服务业可以越低越好，甚至负数（pre-order / advance payment）","Trial close：用真实数据问老板满不满意"],
+  ask:[{cat:"挖掘（连回问诊）",items:[
+    Q(9,"目标要准备多少钱","你今年要做 3.5M，多出来的营业额，你知道后面要准备多少钱吗？","连回 #9。让老板感受到压力。")]},
+   {cat:"Trial close",items:[
+    Q("v","满意吗","说到这里都是用你真正的数据。老板，你觉得你满意你自己的 performance 吗？","让客户自己评价。"),
+    Q("v","是你们的 expectation 吗","这是你们的 expectation 吗？还是其实你们觉得可以更好？","夫妻 / 股东都要问到。"),
+    Q("v","转去进步","那我们现在去看不满意的，我们要怎么去进步。","过渡到 Power of One。")]}],
+  scripts:[S("销售","如果今天你请我跟 Edison 做 sales，我们拿 100 块的生意进来，你要 stand by 10 块钱给我们。这个不是利润，是支撑你的生意模式。"),
+           S("销售","我听过人家讲：生意越做越大越辛苦，越做越不够钱。因为他不理解 working capital 的重要性。"),
+           S("销售","说到这里都是用你真正的数据的。老板，你觉得你满意吗？")],
+  sell:{t:"soft",x:"<b>Trial close：</b>\"你满意你自己的 performance 吗？这是你们的 expectation 吗？\" → 客户说\"可以更好\" → \"那我们现在去看不满意的，要怎么去进步。\""},
+  coach:["Trial close 要两位股东都问到（Ella 这场分别问了老板和老板娘）。","客户答\"还 OK\"也没关系，接着问：\"你们觉得会更好吗？\""],
+  check:{q:"Working capital 公式是什么？",a:"(WIP + Receivables − Payables) ÷ Revenue = 每 RM100 生意要先准备多少钱。"}},
+
+/* ---------- STEP 9 ---------- */
+{ short:"Power of One", type:"soft", title:"Power of One：好学生 vs 坏学生、收钱快、差异化", time:"80:40 – 96:34",
+  goal:"让老板看到 7 个地方各改善 1%/1 天，就能从自己公司找回一笔无利息的钱。教他怎样谈 margin、怎样收钱快、为什么要差异化——然后让他选一个先做。",
+  key:["7 个指标各进步一点 → 从自己公司找回约 78,000 cash，不用跟银行借，无利息、无成本","「市场有好学生、坏学生。你不要误会，我不是叫你做坏学生——我要你拿这个去谈 更好的margin。」","问「7 个哪一个先做？」→「你做完 very good；做不完，选最有效的先做，先让自己有信心」"],
+  extra:`<h3>示范数字（装修工程客户 · RM，约数）</h3>
+   <table><tr><th>指标</th><th>调整</th><th class="n">Cash Flow</th><th class="n">Operating Profit</th></tr>
+   <tr><td>Price increase 提价</td><td>1%</td><td class="n">约 25,000</td><td class="n">约 27,000</td></tr>
+   <tr><td>Volume increase 做多一点</td><td>1%</td><td class="n">约 7,000</td><td class="n">—</td></tr>
+   <tr><td>Direct cost reduction 降低直接成本</td><td>1%</td><td class="n">—</td><td class="n">—</td></tr>
+   <tr><td>Overheads reduction 降低固定开销</td><td>1%</td><td class="n">约 7,000</td><td class="n">约 7,000</td></tr>
+   <tr><td>Receivable days 收钱快 1 天</td><td>1 天</td><td class="n">约 7,000</td><td class="n">—</td></tr>
+   <tr><td>WIP days 完工快 1 天</td><td>1 天</td><td class="n">约 7,000</td><td class="n">—</td></tr>
+   <tr><td>Payable days 跟供应商多谈 1 天</td><td>1 天</td><td class="n">—</td><td class="n">—</td></tr>
+   <tr class="total"><td colspan="2">总共（录音中所讲）</td><td class="n">约 78,000</td><td class="n">约 61,000</td></tr></table>
+   <p style="font-size:13px;color:var(--muted)">\"—\" = 录音中没有清楚讲到的数字，用的时候以客户报告为准。</p>`,
+  points:["框架：每个人的时间都是公平的 24 小时，你要怎样分配，去帮公司找更多 cash 和 profit","逐个讲 7 个指标（后 3 个只影响 cash flow）","好学生 vs 坏学生：准时还钱的好学生，拿到的 margin 跟坏学生一样？→ 去跟供应商、subcon 谈 discount 或更长 term","Subcon 和员工占成本最大——谈 progress payment / retention","收钱快：接 project 时先谈好 term；写清楚天数（14 天，不是\"尽快\"）；用 SQL notification 提醒；第 1 天、第 5 天就 remind","差异化：为什么人家要给你工、要早一点还你钱？（干净、有手尾、准时）——像 YYC 的 3 ON","总结：内部进步就找回约 78,000，overdraft 都不用","问：7 个里面你觉得哪一个可以先做？客户选 volume → \"为什么不觉得 price 比较简单？1% 人家会发现吗？也许不会\"","Price 1% ≈ 25,000，可以盖掉你的 loan interest","个案：Muar 一个做工厂伙食（catering）的客户，只做了两个：提价 1%、减少 wastage，就看到效果"],
+  ask:[{cat:"挖掘（连回问诊）",items:[
+    Q("v","好学生还是坏学生","这个市场有好学生、有坏学生。你们是哪一种？坏学生跟你拿到的 margin 有分别吗？","带出去谈 margin / term。"),
+    Q("v","客户几号还钱","你的客户付款 term 写几天？大客户几号还钱？","收钱快的方法。"),
+    Q("v","为什么要给你工","为什么人家要给你工？为什么要早一点还你钱？你跟别人有什么不一样？","带出差异化。")]},
+   {cat:"让客户自己选",items:[
+    Q("v","哪一个先做","这 7 个里面，你觉得哪一个可以先做到？我不要你全部做到完。","客户自己选，才有动力。"),
+    Q(5,"为什么不选 price","为什么老板你不觉得 price 比较简单呢？加 1%，人家会发现吗？","连回 #5 最赚钱的 project。")]}],
+  scripts:[S("销售","老板，每个人的时间都是公平的，24 小时。你这 24 小时要怎样分配，去帮公司找到更多的 cash 跟 profit？"),
+           S("销售","这个市场有好学生、有坏学生。你不要误会我，我不是叫你去做坏学生——我要你拿这个去谈 更好的margin：我准时还你，为什么我的 margin 跟不准时的人一样？"),
+           S("销售（教客户怎样追钱）","我没有追你钱，我只是 remind 你。"),
+           S("销售","我只是内部进步，全部做到的话，我自己找回 78,000，根本不用跟银行借，overdraft 都不用——这个是无利息、无成本的。"),
+           S("销售","你做完 very good；你做不完，选你最有效的先做，先让自己有信心。"),
+           S("销售","不要只是为了卖而卖。真正有效的是你的 price、你的 cost，还有收钱天数跟完工天数——这些是你可以操控的。")],
+  sell:{t:"soft",x:"\"你可以学，可以去做到的\" + Muar catering 客户的故事 = 证明 WSA 学了真的有用。差异化部分连到生意模式 module。"},
+  coach:["客户选 volume 时不要说他错——先问\"为什么不觉得 price 比较简单？\"，让他自己比较。","\"好学生 vs 坏学生\"讲完一定补一句\"你不要误会我\"，不然客户会以为你叫他拖钱。"],
+  check:{q:"教客户收钱快的 3 个方法？",a:"① 接 project 时先谈好 term，写清楚天数 ② 用系统 notification，第 1 天、第 5 天就 remind ③ 做差异化，让客户愿意早点还。"}},
+
+/* ---------- STEP 10 ---------- */
+{ short:"Vision & 股东", type:"soft", title:"Soft Sell：Vision（车头灯）& 股东方向", time:"96:34 – 106:29",
+  goal:"从\"钱\"拉高到\"方向和人\"：Vision 是车头灯；夫妻股东要有共同目标；用 16 型人格和 core value 找对的人。",
+  key:["「Vision 是你的车头灯」——激励你自己、员工和客户","夫妻档：life partner + business partner，中间是共同的 objective / vision","16 型人格 + core value：知道每个人的强项，放在对的位置"],
+  points:["Vision class：现场课（KL），教你找出自己的大方向；有买 WSA 原本是送的，单买 RM2,388 / 人","YYC 传承的故事：一个有远见但难落地、一个肯做但看不远——两种人要互补","夫妻股东：一个是生活伙伴，一个是生意伙伴，中间是你们共同的目标","16 型人格：了解自己、伴侣和员工的强项（例：Edison 是表演型，叫他做后勤会很辛苦）","Core value：请 operation 的人一定要有 integrity 和 accountability","AI 工具会问你很深的问题：当初为什么做这个生意？为什么是这个生意？"],
+  ask:[{cat:"连回问诊",items:[
+    Q(11,"两位股东的方向","你们两位对公司的方向，有一起坐下来谈过吗？","连回 #11 股东；带出 Vision class。"),
+    Q(16,"谁补谁","你不想做的，你太太可能可以做；她不想做的，你可以帮她做吗？","连回 #16，带出互补和 16 型人格。")]}],
+  scripts:[S("销售","Vision 是你的车头灯。它不只激励你自己，也激励你的员工，还有你的客户。"),
+           S("销售","你们两个比较特别：一个是 life partner，一个是 business partner。中间这个，就是你们的 objective、你们的 vision——你们是两个共为一体。"),
+           S("销售","不要小看这个好像无聊的算命，这个很重要。就算我请人，我也会做。")],
+  sell:{t:"soft",x:"Vision class 在这里先介绍价值和价钱（RM2,388 / 人），Step 12 才变成成交时的 offer。"},
+  coach:["这一步适合夫妻 / 家族股东。如果客户只有一位股东，可以缩短，重点讲 right person on the right seat。"],
+  check:{q:"Vision 的比喻是什么？",a:"车头灯——带着你、员工和客户往前跑。"}},
+
+/* ---------- STEP 11 ---------- */
+{ short:"WSA 配套", type:"hard", title:"Hard Sell：介绍 WSA 配套 & 报价", time:"106:29 – 131:45",
+  goal:"清楚介绍 WSA：一整年、4 个板块、每月 live、recording 平台、Excel 工具；按客户情况告诉他要听哪些；然后报价、分期、可扣税。",
+  key:["一整年、4 个颜色（板块）、每月拜五拜六 live；每间公司都是 VIP，不算人头","错过不怕：下一场或 recording 平台（3 天内上传）；我会帮你分类要听哪些","RM16,888，12 个月每月 RM1,408，0% 利息；单据公司可以直接扣税"],
+  points:["WSA 是一年的 program，4 个颜色 = 4 个板块，每个日期都是 live session","每间公司都是 VIP，不是算人头——两夫妻一起就是一间公司","错过怎么办：两个选择——上下一场，或看 live platform 的 recording（不另外收费）","\"听了不等于懂，懂了不等于理解\"——所以每个课题都分好，我会写给你要听哪几个","按客户情况推荐：股东方向、人才（一定要做完来听）、钱财（两天都要听，要夫妻一起坐）、生意模式（差异化）","工具都是 Excel，教你边听边做；全部讲华语","5 年预估工具：先定 5 年后要多少，再倒推每年要成长多少、要请多少人","平台：strategy library、cash flow、读书会（47 本书）、本地企业家专访——可以请同事现场 demo","价钱：一年 RM16,888；可分 12 个月，每月 RM1,408，0% 利息；单据开给公司，可以直接扣税"],
+  ask:[{cat:"连回问诊（Hard sell 的理由）",items:[
+    Q(17,"连回阿拉丁神灯","老板，你刚才说你希望____，这就是我们 WSA 会教你的。","用客户原话。"),
+    Q(16,"连回老板不喜欢的部分","你说____最花精力，人才这个板块会教你怎样建立系统。","对应到具体板块。"),
+    Q("v","有 HRDC 吗","你们有 register HRDC 吗？","了解付款 / 补贴的可能。"),
+    Q("v","谁一起上课","上课的时候，你们会在同一个地方，还是不同地方？","为成交后安排 zoom 做准备。")]}],
+  scripts:[S("销售","我们成功企业学是一年的 program。这里四个颜色，每一个日期都是 live session。每个人都是 VIP，不是算人头——你们两个人一起，就是一间公司。"),
+           S("销售","如果你错过了不要紧，两个选择：第一，上下一场；第二，我们有 live platform，recording 放进去，没有另外收你钱。"),
+           S("销售","因为听了不等于懂，懂了不等于理解。所以你的情况，我会写给你：你要听哪几个，不用所有东西都听。"),
+           S("销售","我们不怕你低估自己的5年，只怕你高估自己短暂的你。"),
+           S("销售","一年是 16,888。我们可以分 12 个月，一个月才 1,408，没有利息。而且我们给的单，公司都可以直接扣税。")],
+  sell:{t:"hard",x:"这一步是正式 Hard sell：讲清楚\"学什么、怎么上、错过怎么办、多少钱、怎么付、可以扣税\"。按客户的痛点推荐板块，不要把所有课一次讲完。"},
+  coach:["价钱要写清楚：16,888（12 month 1,408），有逗号。绝对不说\"随便\"。","平台 demo 可以请同事帮忙（Ella 这场由 Edison 做），自己继续观察客户反应。"],
+  check:{q:"客户怕没时间上课，怎么回？",a:"每月 live 错过可以上下一场，或看 recording（3 天内上传，不另收费）；我会帮你分类，只听需要的。"}},
+
+/* ---------- STEP 12 ---------- */
+{ short:"Offer & 成交", type:"hard", title:"今天的 Offer & 成交", time:"131:45 – 146:30",
+  goal:"给一个\"今天决定\"的理由（offer），算清楚省了多少，然后直接处理付款方式。",
+  key:["先讲原价：WSA RM16,888 + Vision class RM2,388 / 人","今天 confirm：Vision class 一位送你；第二位加 RM1,000——省 RM3,776","直接问付款：transfer 还是信用卡分期？"],
+  extra:`<h3>录音中的 Offer 例子（以当期公司 promo 为准）</h3>
+   <table><tr><th>项目</th><th class="n">金额 RM</th></tr>
+   <tr><td>WSA 一年</td><td class="n">16,888</td></tr>
+   <tr><td>+ Vision class 1 位</td><td class="n">2,388</td></tr>
+   <tr><td>+ Vision class 第 2 位</td><td class="n">2,388</td></tr>
+   <tr><td><b>原价合计</b></td><td class="n"><b>21,664</b></td></tr>
+   <tr class="total"><td>今天 confirm：Vision 1 位 FOC + 第 2 位加 1,000</td><td class="n">17,888</td></tr>
+   <tr><td>节省</td><td class="n">3,776</td></tr></table>
+   <p style="font-size:13px;color:var(--muted)">条件：今天 confirm + 付款，并写一个 Google review（今天得到什么收获）。</p>`,
+  points:["先讲原价，再讲今天的 offer，最后讲省了多少","条件讲清楚：今天 confirm、付款、写 Google review","请客户不要把 offer 讲给朋友听（这是给客户的）","付款：可以马上 transfer；或信用卡分期，0% 利息","信用卡分期：可以跟公司拿钱，一个月一个月还（提醒不要乱花）","用公司付、可以扣税——只要是帮公司赚钱的就可以报","提醒 Vision class 日期（例：12 月 9 日，KL office），建议前一天到或下午留在 KL"],
+  ask:[{cat:"成交",items:[
+    Q("v","付款方式","你要直接 transfer，还是用信用卡分期？","假设成交的二选一。"),
+    Q("v","第二位要不要一起","Vision class 你太太要一起上吗？第二位只要加 1,000。","夫妻股东一起上效果最好。"),
+    Q("v","单据开给谁","单据开给公司，还是个人？寄去公司还是家里？","处理细节 = 已经成交。")]}],
+  scripts:[S("销售","WSA 还是一样 16,888。Vision class 原本一个人 2,388。今天你 confirm，Vision class 这一位就 FOC 给你。"),
+           S("销售","你太太要一起的话，我只加 1,000。总共 17,888，等于帮你省了 3,776。"),
+           S("销售","我只需要你写一个 Google review：今天你得到什么，对你来讲最有效的是什么。"),
+           S("销售","你可以马上 transfer；要分期的话，信用卡完全没有利息。")],
+  sell:{t:"hard",x:"成交的关键：offer 有期限（今天）、数字算清楚（省多少）、马上进入付款细节——不要问\"你考虑看怎样？\""},
+  coach:["Offer 内容每期可能不同，用之前先确认当期的 promo。","进入付款细节后，不要再介绍新东西，专心完成付款。"],
+  check:{q:"录音中今天 confirm 的价钱是多少？省多少？",a:"RM17,888（WSA + 两位 Vision class），省 RM3,776。"}},
+
+/* ---------- STEP 13 ---------- */
+{ short:"成交后", type:"trust", title:"成交后：安排 & Review", time:"146:30 – 结束",
+  goal:"付款后马上安排下一步，让客户感觉被照顾——也为 renew 和转介绍铺路。",
+  key:["请客户写 Google review：今天得到什么收获（真心写）","下个礼拜由同事安排；开 WhatsApp group（小助理、Ella、负责的同事）","确认上课方式：同一个地方开一个 zoom，不同地方开两个"],
+  points:["Google review：不一定要学到很多，写自己真正的感受","马上安排：下个礼拜同事联络，不要拖","开 group chat：小助理、Ella、负责同事都在里面，上课前会提醒","问上课方式：同一个地方 → 一个 zoom；不同地方 → 两个 zoom","确认 Vision class 日期"],
+  ask:[{cat:"成交后",items:[
+    Q("v","今天的收获","今天这个 session，你得到的收获是什么？","Google review 的内容；也是你的反馈。"),
+    Q("v","上课地点","你们上课会在同一个地方，还是不一样的地方？","安排 zoom。")]}],
+  scripts:[S("销售","今天在这个 session，你得到的收获是什么？不一定要学到很多，就是你自己的感受。"),
+           S("销售","我们会开一个 group chat，小助理、我跟 Edison 都在里面。你们上课的时候，我们会提醒你及时来上课。")],
+  check:{q:"成交后要马上做哪 3 件事？",a:"① 请客户写 Google review ② 安排下个礼拜跟进 + 开 group chat ③ 确认上课方式和日期。"}}
+];
+
+/* ---------- 金句 & 应变 ---------- */
+const GOLD=[
+ {t:"问诊 · 建立信任",c:"trust",l:[
+  ["「我不是来查你的，我们是看怎么样去帮你，只是我要带你去看事实。」","问敏感问题（账有没有入齐）之前讲"],
+  ["「GP 以上是你的生意模式；GP 以下是你的管理模式——你的花钱能力。」","让老板一句话看懂 P&L"],
+  ["「如果有一天你不想做了，要卖这间公司，它可能不值钱——因为所有东西都在你身上。」","点出公司太依赖老板"],
+  ["「老板，看跟写有分别吗？」","555 簿子——写下来，你才会问自己为什么"],
+  ["「我的钱收得多快，取决于我多快出 invoice。」","555 簿子第 1 项"],
+  ["「你不去追钱，人家就会把你的单压到最后——他只会先还追得最积极的人。」","Aging / 收钱"]]},
+ {t:"人 & 方向",c:"ctrl",l:[
+  ["「Right person on the right seat——有没有把对的人放在对的位置？」","老板最累的往往是管人"],
+  ["「你可以看两种人：愿意做的人，和缺少机会的人。」","教老板找人"],
+  ["「你现在跟以前不一样了，你有家庭、有生意、有孩子、有员工，你要想远一点。」","拉高到长远"],
+  ["「你很自豪的作品，就拍下来放上去。不然你去拿 project，永远是被人家压价。」","Marketing / 差异化"],
+  ["「Vision 是你的车头灯。」","带出 Vision class"],
+  ["「你们一个是 life partner，一个是 business partner，中间是你们共同的目标。」","夫妻股东"]]},
+ {t:"讲报告 · 点醒老板",c:"disc",l:[
+  ["「其实没有一个行业是不缺钱的。」","阿拉丁神灯之后，连到 Power Cash"],
+  ["「这个报告只有两种人可以拿到……账要合理，要不然做出来是假的，只是安慰你、安慰我而已。」","稀缺 + 专业"],
+  ["「CCC 就好像我们的心脏一样。」","把财务名词变成画面"],
+  ["「你退步了 17 天——是你自己顶了这 17 天。你这里找钱、那边找钱，只会觉得：好像没有钱。」","用客户自己的数字讲痛点"],
+  ["「我不叫你做得更好，你能不能先回到你本来做得到的？」","目标定低，客户容易接受"],
+  ["「以前你饿，你要钱；现在不只你饿，很多人看着你要钱。」","老板的责任变大了"],
+  ["「这 10 块钱不是利润，是支撑你生意模式的钱。」","Working capital"],
+  ["「生意越做越大越辛苦、越不够钱，因为他不理解 working capital。」","Working capital 核心句"]]},
+ {t:"Soft Sell · 埋种子",c:"soft",l:[
+  ["「所以 CCC Working Capital 这两个东西是要设计的。」","从报告过渡到 WSA"],
+  ["「好的客户就像好老公：准时还钱、珍惜我们、愿意给 advance payment。」","Core customer"],
+  ["「接太多不好的客户，员工也会跑。」","不好的客户的代价"],
+  ["「这是你真正的数据。老板，你满意你自己的 performance 吗？」","Trial close"],
+  ["「那我们现在去看不满意的，要怎么去进步。」","Trial close 之后的过渡"],
+  ["「市场有好学生、坏学生。你不要误会，我不是叫你做坏学生——我要你拿这个去谈 更好的margin。」","谈供应商 / subcon"],
+  ["「我自己内部进步，找回 78,000，根本不用跟银行借——这是无利息、无成本的。」","Power of One 总结"],
+  ["「不要只是为了卖而卖。」","客户选 volume 时"],
+  ["「你做完 very good；做不完，选最有效的先做，先让自己有信心。」","让客户选一个先做"],
+  ["「我们不怕你低估自己的5年，只怕你高估自己短暂的你。」","5 年规划"]]},
+ {t:"Hard Sell · 成交",c:"hard",l:[
+  ["「每个人都是 VIP，不是算人头——你们两个人一起，就是一间公司。」","介绍配套"],
+  ["「听了不等于懂，懂了不等于理解。」","为什么有 recording、为什么帮客户分类"],
+  ["「一个月才 1,408，没有利息。而且我们给的单，公司都可以直接扣税。」","把价钱变小"],
+  ["「今天你 confirm，Vision class 就 FOC 给你——等于帮你省了 3,776。」","今天决定的理由"],
+  ["「你要直接 transfer，还是用信用卡分期？」","二选一成交"],
+  ["「你对自己有信心，你就会一直 renew 自己。」","为 renew 铺路"]]}
+];
+const RESP=[
+ ["客户的账好像不完整 / 有两盘账","「我可以问吗？账是正常做的吗？我不是来查你的，我们是看怎么样去帮你，只是我要带你去看事实。」","语气软，讲清楚立场"],
+ ["客户说「账是会计在做，我很少看」","「老板，看跟写有分别吗？你不用会做账，每个礼拜写下这几样就好。」","带出555 簿子"],
+ ["客户不敢 / 不好意思追钱","「教你一句：我没有追你钱，我只是 remind 你。」","再加：写清楚 term、系统提醒、了解大客户付款日期"],
+ ["客户说「这个行业都是这样，供应商不会给」","「你是好学生，准时还钱。为什么你的 margin 跟坏学生一样？你可以拿这个去谈。」","补一句：你不要误会，我不是叫你做坏学生"],
+ ["客户说员工不听话 / 没人可以取代","「有没有把对的人放在对的位置？你可以去观察别人的工头，看两种人：愿意做的人、缺少机会的人。」","带到人才 module"],
+ ["客户选「做多一点 / 找新客户」","「为什么老板你不觉得 price 比较简单呢？加 1%，人家会发现吗？也许不会。」","不要说他错，让他自己比较"],
+ ["客户觉得 7 个都很难","「我不要你全部做到完。你做完 very good；做不完，选最有效的先做，先让自己有信心。」","降低门槛"],
+ ["客户说没时间上课","「错过不要紧，可以上下一场，或者看 recording，3 天内就上传。我会写给你要听哪几个，不用全部听。」","给方法，不给拒绝的理由"],
+ ["客户说「我不会看账 / 数学不好」","「不会数学不要紧，跟着我们的 Excel 工具和 homework 做就可以。」","工具化、手把手"],
+ ["客户觉得 5 年规划太远","「我们不怕你低估自己的5年，只怕你高估自己短暂的你。我们一步一步教你倒推。」","5 年预估工具"],
+ ["客户问可不可以扣税","「可以。只要是帮你的公司成长、赚钱的，就可以报。我们的单都是开给公司的。」","简单肯定"],
+ ["客户担心一次付太多","「可以分 12 个月，一个月 1,408，没有利息。用信用卡，一个月一个月还。」","把价钱变小"]
+];
+
+function renderAsk(i){
+  const g=steps[i].ask; if(!g) return "";
+  const total=g.reduce((n,c)=>n+c.items.length,0);
+  const srcTag=s=>s==="t"?`<span class="src ck">团队话术</span>`:s==="v"?`<span class="src vd">录音</span>`:s==="n"?`<span class="src nw">建议新增</span>`:`<span class="src ck">Checklist #${s}</span>`;
+  return `<div class="ask"><div class="ahead">该问什么 · 怎样问<small class="cnt">已问 0 / ${total}</small></div>
+  ${g.map(c=>`<div class="cat">${c.cat}${c.note?`<span>${c.note}</span>`:""}</div>
+   ${c.items.map(x=>`<label class="q"><input type="checkbox"><div><span class="qt">${x.q}</span>${srcTag(x.src)}<div class="how">${x.how}</div><div class="why">${x.why}</div></div></label>`).join("")}`).join("")}</div>`;
+}
+document.addEventListener("change",e=>{
+  if(!e.target.matches(".q input"))return;
+  e.target.closest(".q").classList.toggle("done",e.target.checked);
+  const box=e.target.closest(".ask");
+  box.querySelector(".cnt").textContent=`已问 ${box.querySelectorAll(".q input:checked").length} / ${box.querySelectorAll(".q input").length}`;
+});
+
+function renderIntro(){
+  const rows=steps.slice(1).map((s,j)=>`<tr><td>${j+1}</td><td>${s.title}</td><td><span class="tag" style="--c:${T[s.type].c};--cb:${T[s.type].b}">${T[s.type].n}</span></td><td>${s.time}</td></tr>`).join("");
+  const gold=GOLD.map(g=>`<h3>${g.t}</h3>`+g.l.map(([a,b])=>`<div class="gl" style="--c:var(--${g.c});--cb:var(--${g.c}-bg)"><b>${a}</b><span>${b}</span></div>`).join("")).join("");
+  const resp=RESP.map(([a,b,c])=>`<div class="rs"><div class="s">${a}</div><div class="r">${b}<span>${c}</span></div></div>`).join("");
+  return `<section class="card"><div class="stepno">开始之前</div><h2>整个流程总览</h2><div class="intro">
+  <p>一场 WSA demo session 的目标：<b>先了解老板、给他马上可以用的价值 → 用他公司的真实数字让他看到问题 → 相信问题可以被\"设计\"解决 → 自然带到 WSA。</b></p>
+  <div class="cols">
+   <div class="sell" style="--c:var(--soft);--cb:var(--soft-bg)"><span class="lbl">Soft Sell 是什么？</span><br>不报价、不推销。在问诊和讲报告的过程中，告诉老板\"这个问题 WSA 会教你怎么解决\"，用 YYC 自己和其他客户的故事做证明。<b>目的：埋种子。</b></div>
+   <div class="sell" style="--c:var(--hard);--cb:var(--hard-bg)"><span class="lbl">Hard Sell 是什么？</span><br>报告讲完、客户承认\"可以更好\"之后，正式介绍 WSA 配套、价钱、分期、今天的 offer，并<b>直接进入付款</b>。</div>
+  </div>
+  <h3>流程顺序</h3>
+  <table><tr><th>#</th><th>步骤</th><th>类型</th><th>录音时间</th></tr>${rows}</table>
+  <p style="font-size:13px">每一步都有<b>「该问什么 · 怎样问」</b>，可以打勾记录已问。来源标签：<span class="src ck">Checklist #</span> = WSAD 筹备 Checklist 题号 · <span class="src ck">团队话术</span> = 团队标准问法 · <span class="src vd">录音</span> = Ella 在真实 session 里用过 · <span class="src nw">建议新增</span> = 补充的问题</p>
+  <p style="color:var(--muted);font-size:13px">提示：配合录音一起听效果最好，每一步都有录音时间点。话术根据录音整理（中文、广东话、英文夹杂，已修顺），可以按自己的风格调整。示范数字来自一位装修工程客户，客户名称已隐去。</p>
+  <div class="gold"><h2 style="margin-top:30px">金句 & 应变话术</h2><p style="color:var(--muted);font-size:13px;margin:0">从 Ella 的真实 session 整理。金句 = 讲到重点时一定要讲出来的句子；应变 = 客户出现某种反应时怎样接。</p>
+  ${gold}
+  <h3>应变话术 · 客户这样说，你这样接</h3>${resp}
+  <h3>避免的字眼 vs 好的说法</h3><div class="avoid">
+   <div><span class="x">✗ 「随便」</span><br><span class="o">✓</span> 语气稳、写清楚：16,888（12 month 1,408）</div>
+   <div><span class="x">✗ 「你的账是不是有问题？」</span><br><span class="o">✓</span> 「我不是来查你的，我只是要带你看事实。」</div>
+   <div><span class="x">✗ 「你考虑看怎样？」</span><br><span class="o">✓</span> 「你要 transfer 还是信用卡分期？」</div>
+   <div><span class="x">✗ 「你应该去拖供应商的钱」</span><br><span class="o">✓</span> 「我要你拿这个去谈 更好的margin。」</div>
+   <div><span class="x">✗ 只讲专业名词（WIP、Receivable）</span><br><span class="o">✓</span> 马上用白话：「就是客户还没还你的钱。」</div>
+   <div><span class="x">✗ 直接说客户选错</span><br><span class="o">✓</span> 「为什么你不觉得 price 比较简单呢？」</div>
+  </div></div></div></section>`;
+}
+
+function render(s,i){
+  if(s.intro) return renderIntro();
+  const t=T[s.type]; const st=s.sell?T[s.sell.t]:null;
+  return `<section class="card" style="--c:${t.c};--cb:${t.b}">
+   <div class="head"><div><div class="stepno">STEP ${i} / ${steps.length-1}</div><h2>${s.title}</h2>
+   <span class="tag">${t.n}</span></div><div class="time">▶ 录音 ${s.time}</div></div>
+   <div class="goal"><b>这一步的目的：</b>${s.goal}</div>
+   ${s.key?`<div class="key"><span class="lbl">★ 必讲重点</span><ol>${s.key.map(k=>`<li>${k}</li>`).join("")}</ol></div>`:""}
+   ${s.extra||""}
+   <h3>要讲什么</h3><ul class="points">${s.points.map(p=>`<li>${p}</li>`).join("")}</ul>
+   ${renderAsk(i)}
+   <h3>建议话术</h3>${s.scripts.join("")}
+   ${s.sell?`<div class="sell" style="--c:${st.c};--cb:${st.b}"><span class="lbl">${st.n} 点</span><br>${s.sell.x}</div>`:""}
+   ${s.coach?`<div class="coach"><span class="lbl">教练提醒</span><ul>${s.coach.map(c=>`<li>${c}</li>`).join("")}</ul></div>`:""}
+   ${s.check?`<div class="check"><span class="lbl">自我检查</span><br>${s.check.q}<details><summary>看答案</summary>${s.check.a}</details></div>`:""}
+  </section>`;
+}
+/* ===================== 学习路线 / 练习卡 / 评分表 / 精简版 ===================== */
+const PATH=[
+ {w:"第 1 周",t:"看 + 听：先懂流程",c:"trust",days:[
+  ["Day 1","总览 + 金句 & 应变话术","把 13 步的顺序记下来；金句挑 10 句读熟。"],
+  ["Day 2","Step 1–2 开场 & 问诊","听录音 00:00 – 19:45。背熟团队开场 2 题（一字不改）；Checklist #1–#12 能不看纸问出来。"],
+  ["Day 3","Step 3 555 簿子","听录音 19:49 – 32:40。自己写一份 555 簿子（用自己或家人的生意），讲给同事听。"],
+  ["Day 4","Step 4–5 老板 & 人、阿拉丁神灯","听录音 32:40 – 64:55。背熟 open minded 过渡句。"],
+  ["Day 5","Step 6–7 打开报告、CCC","听录音 64:55 – 76:34。练习用心脏比喻讲 CCC，2 分钟内讲完。"]],
+  pass:"周末：每一步的「自我检查」全部答得出来。"},
+ {w:"第 2 周",t:"分段 Roleplay：练前半场",c:"disc",days:[
+  ["Day 1–2","Step 8–10 听录音","听录音 76:34 – 106:29（Working Capital、Power of One、Vision）。"],
+  ["Day 3","Roleplay：开场 + 问诊","用练习卡 A（不肯讲数字）、B（很忙一直被打断）。"],
+  ["Day 4","Roleplay：555 簿子 + 老板本人","两两对练，轮流做客户。"],
+  ["Day 5","Roleplay：阿拉丁神灯 → 过渡","重点：记下客户原话，Hard sell 时复述。"]],
+  pass:"周末：评分表 Step 1–5 由 senior 打分，★ 项目全部过关。"},
+ {w:"第 3 周",t:"报告练习：看懂数字再讲",c:"soft",days:[
+  ["Day 1","看懂 Power Cash Report","拿一份示范报告，自己找出：CCC 天数（两年对比）、每 RM100 要准备多少 working capital、Power of One 最有效的一项。"],
+  ["Day 2","CCC 讲解练习","3 分钟讲完：心脏比喻 → 两年对比 → 让客户说出退步 → 「所以 CCC Working Capital 这两个东西是要设计的。」"],
+  ["Day 3","Working Capital + Trial close","练习「100 块生意要准备几块」+「你满意吗？」"],
+  ["Day 4","Power of One","练习好学生坏学生、让客户选一个先做。用练习卡 D、E。"],
+  ["Day 5","换一份报告再练","用另一个行业的报告，看能不能自己讲出重点。"]],
+  pass:"周末：评分表 Step 6–10 过关。"},
+ {w:"第 4 周",t:"Hard Sell + 完整 Roleplay",c:"hard",days:[
+  ["Day 1","Step 11–13 听录音","听录音 106:29 – 结束。背熟价钱、分期、扣税、当期 offer。"],
+  ["Day 2","报价 & Offer 练习","练习把价钱写清楚（16,888（12 month 1,408））和算出节省多少。"],
+  ["Day 3","异议处理","用练习卡 F（嫌贵 / 要考虑）、G（没时间上课）、C（两夫妻意见不同）。"],
+  ["Day 4–5","完整 Roleplay（精简版 60–90 分钟）","由 Ella / senior 扮客户，从开场讲到成交，用评分表打分。"]],
+  pass:"过关标准：评分表总分 ≥ 80%，而且所有 ★ 项目都过关，才可以上场。"},
+ {w:"上场后",t:"跟场 → 主讲 → 复盘",c:"ctrl",days:[
+  ["阶段 1","跟场 2 场","坐在旁边看 Ella / senior 做，记下 3 句学到的话和客户的 3 个反应。"],
+  ["阶段 2","主讲 2 场（senior 旁听）","senior 不插话，结束后用评分表点评。"],
+  ["阶段 3","自己主讲 + 录音复盘","每场录音，挑 10 分钟给 Ella 点评。"]],
+  pass:"目标：独立完成 demo session 并成交。"}
+];
+
+const CARDS=[
+ {id:"A",t:"不肯讲数字的老板",steps:"Step 2、6",
+  bg:"做 F&B，3 间分行。对外人很防备，觉得问营业额是在查他。",
+  say:["「这个我不方便讲。」","「账都是会计在做，你问他。」","「你们问这么多做什么？」"],
+  how:["先讲立场：「我不是来查你的，我们是看怎么样去帮你，只是我要带你去看事实。」","敏感数字用「大概」：「去年大概多少？两百万左右还是更多？」","讲清楚 Power Cash 是用他自己的数字做的——账要合理，不然只是安慰你安慰我。"],
+  pass:"客户最后愿意讲出营业额和目标的大概数字。"},
+ {id:"B",t:"很忙、一直被打断",steps:"Step 1、全场控场",
+  bg:"贸易公司老板，session 中一直接电话，员工进来问事情。",
+  say:["「你讲你讲，我听着。」","「等我三分钟。」（然后去了十分钟）"],
+  how:["拉回双向：「我问你，你回答我，我们有一个双向的沟通，好不好？」","真的不行就改约：「我们希望你可以专心，你才能得到你想要的 idea 和建议。礼拜六几点你可以用电脑、开 camera？」"],
+  pass:"要么把客户拉回来专心，要么锁定新的日期 + 时间 + 设备。"},
+ {id:"C",t:"两夫妻意见不同",steps:"Step 8、10、12",
+  bg:"装修公司，老板想做大，老板娘管钱，觉得什么都要省。",
+  say:["老板：「我想今年做到五百万。」","老板娘：「做大有什么用，钱都收不回来。」","「我要跟我太太商量。」"],
+  how:["Trial close 两个人都要问：「老板，你满意吗？老板娘呢，这是你们的 expectation 吗？」","用 Vision：「你们一个是 life partner，一个是 business partner，中间是你们共同的目标。」","老板娘在意收钱 → 用 CCC 和 555 簿子的 Aging 打中她。","Offer：第二位 Vision class 只加 1,000，两个人一起上。"],
+  pass:"两位都表态「可以更好」，并一起决定付款方式。"},
+ {id:"D",t:"「我们这行都是这样」",steps:"Step 7、9",
+  bg:"建筑材料批发，供应商强势，客户都拖 60–90 天。",
+  say:["「供应商不会给我们更长 term 的。」","「客户都拖钱，没办法。」","「追钱会得罪客户。」"],
+  how:["「市场有好学生、坏学生。你不要误会，我不是叫你做坏学生——我要你拿这个去谈 更好的margin。」","教追钱：「我没有追你钱，我只是 remind 你。」+ 写清楚 term + 系统提醒 + 了解大客户几号还钱。","目标定低：「以前你做得到的，能不能先回到原本？」"],
+  pass:"客户说出至少一个他愿意去试的改变（谈 term / 提醒客户 / 写清楚天数）。"},
+ {id:"E",t:"只想增加销量",steps:"Step 9",
+  bg:"电器零售，老板觉得问题就是客人不够多。",
+  say:["「我只要多找客户就好了。」","「提价？客人会跑掉的。」"],
+  how:["不要说他错：「为什么老板你不觉得 price 比较简单呢？加 1%，人家会发现吗？也许不会。」","用他报告的数字比较：price 1% vs volume 1% 带来的 cash flow。","「不要只是为了卖而卖。」→ 带出差异化。"],
+  pass:"客户自己看到 price 比 volume 更有效，并选一项先做。"},
+ {id:"F",t:"嫌贵 / 要考虑",steps:"Step 11、12",
+  bg:"制造业老板，对内容有兴趣，但听到价钱就犹豫。",
+  say:["「16,888 很贵。」","「我回去想想。」","「我要问我的 partner。」"],
+  how:["把价钱变小：「一个月才 1,408，没有利息。而且单开给公司，可以直接扣税。」","连回 Power of One：「price 1% 就有约____，已经超过一年的学费。」","决策人要在 Step 11 前就问：「这个决定你可以自己做，还是需要跟其他股东商量？」","今天的理由：当期 offer + 算清楚省多少。","二选一：「你要直接 transfer，还是用信用卡分期？」"],
+  pass:"处理完异议后，主动问出二选一的成交问题（不问「你考虑看怎样？」）。"},
+ {id:"G",t:"没时间上课",steps:"Step 11",
+  bg:"老板什么都自己做，一个礼拜工作七天。",
+  say:["「我很忙，哪里有时间上课。」","「拜五拜六我都要开工。」"],
+  how:["「错过不要紧：可以上下一场，或看 recording，3 天内上传。」","「听了不等于懂，懂了不等于理解——我会写给你要听哪几个，不用全部听。」","连回 Step 4：「就是因为你什么都自己做，所以才没有时间。right person on the right seat 就是要帮你找回时间。」"],
+  pass:"客户接受「用 recording + 指定课题」的方式上课。"}
+];
+
+const RUBRIC=[
+ ["Step 1 开场",[["请客户开 camera、确认时间",0],["问团队开场 2 题（原话）",1]]],
+ ["Step 2 问诊",[["Checklist A–D 问到至少 10 题",0],["问敏感问题前先讲立场句",0],["边问边给至少 1 个专业观察",0]]],
+ ["Step 3 555 簿子",[["讲完整 6 样",0],["用客户自己的数字举例",0]]],
+ ["Step 4 老板 & 人",[["问到 #14–16",0],["带出 right person on the right seat",0]]],
+ ["Step 5 阿拉丁神灯",[["问阿拉丁神灯，并写下客户原话",1],["讲 open minded 过渡句",1]]],
+ ["Step 6 打开报告",[["讲两种客户才拿得到（稀缺性）",0],["说明今天只看 3 样",0]]],
+ ["Step 7 CCC",[["心脏比喻 + 两年对比，让客户自己说出退步",0],["讲「所以 CCC Working Capital 这两个东西是要设计的」+ 钱财战略",1],["讲 core customer（好客户 vs 不好的客户）",0]]],
+ ["Step 8 Working Capital",[["用「100 块生意要准备几块」例子",0],["Trial close：问「你满意吗？」（每位股东）",1]]],
+ ["Step 9 Power of One",[["讲 7 个指标 + 总数无利息",0],["好学生坏学生（含「你不要误会」）",0],["让客户选一个先做",0]]],
+ ["Step 10 Vision",[["讲 Vision / 股东共同目标（适用时）",0]]],
+ ["Step 11 WSA 配套",[["连回客户阿拉丁神灯原话",0],["配套讲清楚（VIP、recording、帮客户分类）",0],["价钱清楚：16,888 / 1,408 / 可扣税",1]]],
+ ["Step 12 Offer & 成交",[["原价 → 今天价 → 省多少",0],["问二选一付款问题",1]]],
+ ["Step 13 成交后",[["安排下一步 + 请客户写 Google review",0]]],
+ ["整体表现",[["时间控制在目标内",0],["语气有信心（句号语气、不说「随便」）",0],["双向沟通（客户讲话够多，不是自己一直讲）",0]]]
+];
+
+const SHORT=[
+ ["0–5","Step 1 开场连接","团队开场 2 题、确认时间","—"],
+ ["5–20","Step 2 问诊","必问：#1、2、3、5、7、9、10、11、12","深入建议最多讲 1 个"],
+ ["20–25","Step 3 555 簿子","6 样快速讲完","不用逐项举例"],
+ ["25–30","Step 4 老板本人","#14–16，抓 1 个最痛的点","工头激励、marketing 细节"],
+ ["30–33","Step 5 阿拉丁神灯","记原话 + open minded 过渡句","—"],
+ ["33–35","Step 6 打开报告","两种客户 + 今天看 3 样","Summary 页可略过"],
+ ["35–43","Step 7 CCC","心脏比喻、两年对比、要设计、core customer","YYC 故事讲短版"],
+ ["43–48","Step 8 Working Capital","100 块例子 + 你满意吗？","Marginal cash flow"],
+ ["48–58","Step 9 Power of One","7 个指标、好学生坏学生、选一个先做","个案故事只讲 1 个"],
+ ["58–63","Step 10 Vision","只在夫妻 / 多位股东时讲","16 型人格细节"],
+ ["63–75","Step 11 WSA 配套 & 报价","连回原话、配套、价钱","平台 demo 只看 1–2 个"],
+ ["75–85","Step 12 Offer & 成交","原价 → 今天价 → 二选一","—"],
+ ["85–90","Step 13 成交后","Google review + 下一步","—"]
+];
+const MUST=["团队开场 2 题（原话）","阿拉丁神灯 + 记下原话","open minded 过渡句","CCC 两年对比 + 「这两个东西是要设计的」","Trial close「你满意吗？」","价钱清楚 + 二选一成交"];
+
+function renderPath(){
+ return `<section class="card"><div class="stepno">新人怎样学</div><h2>学习路线（4 周 + 上场后）</h2>
+ <p style="color:var(--muted);margin-top:0">原则：先看懂 → 再分段练 → 再完整练 → 过关才上场。每天约 1 小时。</p>
+ ${PATH.map(p=>`<div class="wk" style="--c:var(--${p.c});--cb:var(--${p.c}-bg)"><div class="wkh"><b>${p.w}</b>${p.t}</div>
+  <table>${p.days.map(d=>`<tr><td style="width:90px;white-space:nowrap"><b>${d[0]}</b></td><td style="width:230px">${d[1]}</td><td>${d[2]}</td></tr>`).join("")}</table>
+  <div class="wkp">✓ ${p.pass}</div></div>`).join("")}</section>`;
+}
+function renderCards(){
+ return `<section class="card"><div class="stepno">两两对练</div><h2>Roleplay 练习卡</h2>
+ <p style="color:var(--muted);margin-top:0">一个人扮客户（照「客户会说」去讲，可以加戏），一个人做 sales。练完对照「怎样接」和「过关条件」，再交换角色。</p>
+ <div class="rcards">${CARDS.map(c=>`<div class="rc"><div class="rch"><span class="rid">${c.id}</span><div><b>${c.t}</b><small>练习：${c.steps}</small></div></div>
+  <p class="rbg"><b>客户背景：</b>${c.bg}</p>
+  <div class="rlbl">客户会说</div>${c.say.map(x=>`<div class="rsay">${x}</div>`).join("")}
+  <details><summary>看「怎样接」</summary><ul>${c.how.map(x=>`<li>${x}</li>`).join("")}</ul></details>
+  <div class="rpass">过关条件：${c.pass}</div></div>`).join("")}</div></section>`;
+}
+function renderScore(){
+ let n=0;
+ const rows=RUBRIC.map(([sec,items])=>`<tr class="sec"><td colspan="4">${sec}</td></tr>`+items.map(([t,m])=>{const k=n++;return `<tr><td>${m?'<span class="must">★</span> ':''}${t}</td>${[0,1,2].map(v=>`<td class="sc"><label><input type="radio" name="r${k}" value="${v}" data-m="${m}"> ${v}</label></td>`).join("")}</tr>`}).join("")).join("");
+ return `<section class="card"><div class="stepno">Senior / Ella 用</div><h2>Roleplay 评分表</h2>
+ <div class="sinfo"><label>学员 <input type="text"></label><label>评分人 <input type="text"></label><label>日期 <input type="date"></label></div>
+ <p style="color:var(--muted);font-size:13px;margin:6px 0">0 = 没做 · 1 = 做了一部分 · 2 = 做得好　<span class="must">★</span> = 必须过关（要拿 2 分）</p>
+ <table class="score"><tr><th>评分项目</th><th class="sc">0</th><th class="sc">1</th><th class="sc">2</th></tr>${rows}</table>
+ <div class="sres" id="sres">总分 0 / ${n*2}（0%）</div>
+ <label style="display:block;margin-top:12px;font-weight:600">点评 / 下次要改进的地方<textarea rows="4" style="width:100%;margin-top:6px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px"></textarea></label>
+ <div style="margin-top:12px;display:flex;gap:8px"><button class="tb" onclick="window.print()">打印 / 存 PDF</button><button class="tb" id="sclear">清除重来</button></div>
+ <p style="color:var(--muted);font-size:12.5px">提示：网页关掉后分数不会保存，评完请打印或截图存档。</p></section>`;
+}
+function calcScore(){
+ const all=[...document.querySelectorAll('.score input[type=radio]')];
+ const names=[...new Set(all.map(x=>x.name))];
+ let sum=0,mustFail=0,mustTotal=0,answered=0;
+ names.forEach(nm=>{const c=document.querySelector(`.score input[name="${nm}"]:checked`);const m=document.querySelector(`.score input[name="${nm}"]`).dataset.m==="1";
+  if(m)mustTotal++; if(c){answered++;sum+=+c.value; if(m&&c.value!=="2")mustFail++;} else if(m) mustFail++;});
+ const max=names.length*2, pct=Math.round(sum/max*100);
+ const ok=pct>=80&&mustFail===0;
+ const el=document.getElementById('sres');
+ el.className="sres "+(answered?ok?"ok":"no":"");
+ el.innerHTML=`总分 ${sum} / ${max}（${pct}%）· ★ 项目未过关：${mustFail} / ${mustTotal}　${answered?(ok?"<b>✓ 过关，可以上场</b>":"<b>✗ 未过关</b>（需要 ≥ 80% 且 ★ 全部 2 分）"):""}`;
+}
+document.addEventListener("change",e=>{if(e.target.closest(".score"))calcScore();});
+document.addEventListener("click",e=>{if(e.target.id==="sclear"){document.querySelectorAll('.score input:checked').forEach(x=>x.checked=false);calcScore();}});
+function renderShort(){
+ return `<section class="card"><div class="stepno">新人上场用</div><h2>精简版流程（60–90 分钟）</h2>
+ <p style="color:var(--muted);margin-top:0">完整版（录音）约 2.5 小时，适合有经验的顾问。新人先用这个版本：13 步都走，但每步只讲最重要的。</p>
+ <table><tr><th style="width:80px">分钟</th><th>步骤</th><th>一定要讲</th><th>可以省略 / 简化</th></tr>
+ ${SHORT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td style="color:var(--muted)">${r[3]}</td></tr>`).join("")}</table>
+ <div class="key" style="margin-top:18px"><span class="lbl">★ 时间再紧也绝对不能省</span><ol>${MUST.map(m=>`<li>${m}</li>`).join("")}</ol></div>
+ <div class="coach"><span class="lbl">控时间小技巧</span><ul><li>问诊时只记数字，建议留到讲报告时再一起讲。</li><li>客户聊开了很好，但每 15 分钟看一次时间。</li><li>讲到 Step 9 时如果已经超过 60 分钟，Vision 和平台 demo 就讲短版。</li></ul></div></section>`;
+}
+
+let cur=0, all=false, mode="steps";
+const flow=document.getElementById("flow"), view=document.getElementById("view");
+flow.innerHTML=steps.map((s,i)=>`<button data-i="${i}" style="border-top-color:${T[s.type].c}"><b>${i===0?"START":"STEP "+i}</b>${s.short}</button>`).join("");
+flow.onclick=e=>{const b=e.target.closest("button");if(b){all=false;go(+b.dataset.i)}};
+function go(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  const isSteps=mode==="steps";
+  flow.style.display=isSteps?"flex":"none";
+  document.querySelector(".legend").style.display=isSteps?"flex":"none";
+  document.querySelector(".toolbar").style.display=isSteps?"flex":"none";
+  [...document.querySelectorAll("#tabs button")].forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  if(!isSteps){view.innerHTML={path:renderPath,cards:renderCards,score:renderScore,short:renderShort}[mode]();document.getElementById("nav").style.display="none";if(mode==="score")calcScore();window.scrollTo({top:0,behavior:"smooth"});return;}
+  view.innerHTML=all?steps.map(render).join(""):render(steps[cur],cur);
+  [...flow.children].forEach((b,j)=>b.classList.toggle("active",!all&&j===cur));
+  document.getElementById("nav").style.display=all?"none":"flex";
+  document.getElementById("prev").disabled=cur===0;
+  const n=document.getElementById("next"); n.disabled=cur===steps.length-1;
+  n.textContent=cur===0?"开始 Step 1 →":"下一步 →";
+  document.getElementById("allBtn").textContent=all?"返回一步一步模式":"显示全部步骤（打印用）";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("prev").onclick=()=>go(cur-1);
+document.getElementById("next").onclick=()=>go(cur+1);
+document.getElementById("allBtn").onclick=()=>{all=!all;go(cur)};
+document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(b){mode=b.dataset.m;all=false;go(cur)}};
+document.addEventListener("keydown",e=>{if(all||mode!=="steps")return;if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+go(0);
+</script>
+
+</body>
+</html>
