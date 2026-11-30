@@ -265,9 +265,25 @@
   .print-select-bar input[type="checkbox"]{width:15px;height:15px;accent-color:var(--navy);}
   .print-select-bar .print-btn{margin-left:auto;}
 
+
+  .edit-bar{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;}
+  .edit-bar .edit-only{display:none;}
+  body.edit-mode .edit-bar .edit-only{display:inline-block;}
+  body.edit-mode .edit-bar .edit-toggle{background:var(--green);color:#fff;border-color:var(--green);}
+  .edit-tools{display:none;margin-left:auto;gap:4px;flex:0 0 auto;align-items:flex-start;}
+  body.edit-mode .edit-tools{display:flex;}
+  .et-btn{border:1px solid var(--border);background:#fff;border-radius:6px;font-size:13px;padding:5px 10px;cursor:pointer;color:var(--navy);user-select:none;-webkit-user-select:none;}
+  .et-btn.del{color:#c0392b;}
+  .edit-add{display:none;margin:4px 0 12px;}
+  body.edit-mode .edit-add{display:block;}
+  body.edit-mode .txt[contenteditable="true"], body.edit-mode h2.section-title[contenteditable="true"]{outline:1.5px dashed #9db6d8;outline-offset:2px;border-radius:4px;background:#fbfdff;}
+  body.edit-mode .txt[contenteditable="true"]:focus, body.edit-mode h2.section-title[contenteditable="true"]:focus{outline:2px solid var(--navy);}
+  .txt{flex:1 1 auto;min-width:0;}
+  .check-item.sub-head{background:var(--blue-soft);border-color:#cfdcf0;font-weight:800;color:var(--navy);}
+
   @media print{
     .tabbar, .back, .print-btn, .export-btn, .reset-btn, .copy-btn, .addrow-btn,
-    .mini-btn, .action-cell, th.action-header, .toast, .print-select-bar{
+    .mini-btn, .action-cell, th.action-header, .toast, .print-select-bar, .edit-bar, .edit-tools, .edit-add{
       display:none !important;
     }
     body.print-multi .pane{display:none !important;}
@@ -359,6 +375,7 @@
       <div class="progress-label" id="prog2label">0 / 20</div>
     </div>
     <div class="reset-row"><span class="reset-btn" onclick="resetSection('s2')">重置本页勾选</span></div>
+    <div class="edit-bar"><span class="addrow-btn edit-toggle" onclick="toggleEdit()">✏️ 编辑 / 移动</span><span class="reset-btn edit-only" onclick="resetLayout()">↺ 还原默认内容</span></div>
 
     <h2 class="section-title">A. WSA Demo 前一天 & 当天前</h2>
     <div class="checklist" data-section="s2">
@@ -397,43 +414,43 @@
   <div class="pane" id="pane2">
     <div class="progress-wrap" id="prog3wrap">
       <div class="progress-bar"><div class="progress-fill" id="prog3fill"></div></div>
-      <div class="progress-label" id="prog3label">0 / 27</div>
+      <div class="progress-label" id="prog3label">0 / 24</div>
     </div>
     <div class="reset-row"><span class="reset-btn" onclick="resetSection('s3')">重置本页勾选</span></div>
+    <div class="edit-bar"><span class="addrow-btn edit-toggle" onclick="toggleEdit()">✏️ 编辑 / 移动</span><span class="reset-btn edit-only" onclick="resetLayout()">↺ 还原默认内容</span></div>
 
-    <h2 class="section-title">现场准备 Physical Consultation</h2>
+    <h2 class="section-title">现场准备 Physical Consultation (1 Day before)</h2>
     <div class="checklist" data-section="s3">
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-1"><div class="txt"><span class="num">1.</span>Consultants</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-2"><div class="txt"><span class="num">2.</span>Booking places（Winning 11）& number plate</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-1"><div class="txt"><span class="num">1.</span>Consultants</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-2"><div class="txt"><span class="num">2.</span>Booking place &amp; Parking (Winning 11 / WAR ROOM / HARAPAN - KL)  (29a table setting / 29a Documents Room - JB)</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-3"><div class="txt"><span class="num">3.</span>Summary of Client Information 客户资料表（给Boey / Consultant）– WhatsApp</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-4"><div class="txt"><span class="num">4.</span>Full Audited report – WhatsApp</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-5"><div class="txt"><span class="num">5.</span>Power Cash Full Report – WhatsApp</div></div></div>
     </div>
 
-    <h2 class="section-title">所需文件 Documents Needed</h2>
+    <h2 class="section-title">所需文件 HARD COPY Documents Needed 给Consultant (1个transparent folder) 跟顺序 – (1 Day before)</h2>
     <div class="checklist" data-section="s3">
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-3"><div class="txt"><span class="num">1.</span>Audited report（第一页、第二页（business nature）、P&L & Balance Sheet）1年</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-4"><div class="txt"><span class="num">2.</span>Pain point（如果 salesperson 已知道）</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-5"><div class="txt"><span class="num">3.</span>Company profile</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-6"><div class="txt"><span class="num">4.</span>Power of 1 工具</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-7"><div class="txt"><span class="num">5.</span>Lian Lian CCC</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-8"><div class="txt"><span class="num">6.</span>Ah Beng CCC</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-9"><div class="txt"><span class="num">7.</span>AAA CCC</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-10"><div class="txt"><span class="num">8.</span>FACETool</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-11"><div class="txt"><span class="num">9.</span>Action Plan x2</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-12"><div class="txt"><span class="num">10.</span>Presentation slides（Pang's 100页 WSA）（softcopy）</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-13"><div class="txt"><span class="num">11.</span>客户问题清单（如有）</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-14"><div class="txt"><span class="num">12.</span>Template summary of Client Information（给Boey / Leader进行WSA demo，过去2年营收与利润总结）</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-15"><div class="txt"><span class="num">13.</span>准备所有销售 slides 并确保能登入 WSA platform 和 ESOS software</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-16"><div class="txt"><span class="num">14.</span>打印4个 modules calendar</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-17"><div class="txt"><span class="num">15.</span>Vision flyer</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-18"><div class="txt"><span class="num">16.</span>YYC David VS Goliath Journey Video</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-19"><div class="txt"><span class="num">17.</span>Power Cash Report（CCC & Power of 1）</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-20"><div class="txt"><span class="num">18.</span>计算机 x2</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-21"><div class="txt"><span class="num">19.</span>五道门</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-22"><div class="txt"><span class="num">20.</span>Collection Checklist x2</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-23"><div class="txt"><span class="num">21.</span>Preferred Values</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-24"><div class="txt"><span class="num">22.</span>Value Card（BOX）</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-25"><div class="txt"><span class="num">23.</span>5年计划 / 蓝图（5年蓝图）</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-26"><div class="txt"><span class="num">24.</span>MAS checklist</div></div></div>
-      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3-27"><div class="txt"><span class="num">25.</span>Idris Jalal Story & Checklist</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-6"><div class="txt"><span class="num">1.</span>Summary of Client Information 客户资料表（给Boey / Consultant）</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-7"><div class="txt"><span class="num">2.</span>Audited report（Directors' Report, Director's Interests 、P&amp;L &amp; Balance Sheet 和 如有 details P&amp;L）1年 – Double Side</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-8"><div class="txt"><span class="num">3.</span>Power Cash Report（CCC, Gross margin &amp; Power of 1）– Double Side Colour</div></div></div>
+      <div class="check-item sub-head"><div class="check-row"><div class="txt">All selling material HARD COPY Needed 给Consultant (另1个transparent folder) 跟顺序 – (1 Day before)</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-10"><div class="txt"><span class="num">1.</span>WSA Calendar（Latest Version）– 1 page Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-11"><div class="txt"><span class="num">2.</span>五道门 – 1 page Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-12"><div class="txt"><span class="num">3.</span>Vision Class (CN) flyer（Latest Version）– 1 page Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-13"><div class="txt"><span class="num">4.</span>FACETool – 1 page Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-14"><div class="txt"><span class="num">5.</span>Preferred Values – 1 page Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-15"><div class="txt"><span class="num">6.</span>48 战略 + 60 工具 – 1 page Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-16"><div class="txt"><span class="num">7.</span>5年计划 / 蓝图（5年蓝图）</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-17"><div class="txt"><span class="num">8.</span>Collection Checklist – 1 page Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-18"><div class="txt"><span class="num">9.</span>SAMPLE (Power of 1, Lian Lian CCC, Ah Beng CCC,  AAA CCC) – Double Sider Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-19"><div class="txt"><span class="num">10.</span>Action Plan x2 Colour</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-20"><div class="txt"><span class="num">11.</span>MAS checklist</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-21"><div class="txt"><span class="num">12.</span>Idris Jalal Story &amp; Checklist</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-22"><div class="txt"><span class="num">13.</span>计算机 x1</div></div></div>
+      <div class="check-item sub-head"><div class="check-row"><div class="txt">Standby in WhatsApp</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-24"><div class="txt"><span class="num">1.</span>准备所有销售 slides 并确保能登入 WSA platform 和 ESOS software</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-25"><div class="txt"><span class="num">2.</span>16 personality Test Link (CN &amp; EN)</div></div></div>
+      <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s3b-26"><div class="txt"><span class="num">3.</span>Payment Msg (Installment Link, Direct Payment Link, Bank Account)</div></div></div>
     </div>
 
     <div class="remark-box">
@@ -472,11 +489,14 @@ See you tomorrow! 😊
 
     <h2 class="section-title">流程提醒</h2>
     <table class="datatable">
-      <tr><td class="label">Step 1</td><td>Check Boey time availability & book room（可为客户预留车位）</td></tr>
-      <tr><td class="label">Step 2</td><td>准备 Summary of Client 模板给 Boey 进行 WSA 咨询</td></tr>
-      <tr><td class="label">Step 3</td><td>附上 P&L、Balance Sheet、Cash Flow Statement、Cash Flow Tools（依 checklist）</td></tr>
-      <tr><td class="label">Step 4</td><td>WhatsApp 客户 & Boey 该 Agenda</td></tr>
-      <tr><td class="label">Step 5</td><td>会议前一天 Brief Boey</td></tr>
+      <tr><td class="label">Step 1</td><td>发WhatsApp 邀约模板 给客户</td></tr>
+      <tr><td class="label">Step 2</td><td>发WhatsApp 现场准备 Physical Consultation (1 Day before) &amp; Brief Consultant</td></tr>
+      <tr><td class="label">Step 3</td><td>Print 所需文件 HARD COPY</td></tr>
+      <tr><td class="label">Step 4</td><td>All selling material HARD COPY</td></tr>
+      <tr><td class="label">Step 5</td><td>当天2个小时前 提醒客户「XXX，等下见咯」</td></tr>
+      <tr><td class="label">Step 6</td><td>当天 询问客户要喝什么，要不要上洗手间</td></tr>
+      <tr><td class="label">Step 7</td><td>上传payment slip/报名资料 OR Follow Up msg + Testimonial</td></tr>
+      <tr><td class="label">Step 8</td><td>Debrief</td></tr>
     </table>
   </div>
 
@@ -585,6 +605,7 @@ See you tomorrow! 😊
       <div class="progress-label" id="prog6label">0 / 18</div>
     </div>
     <div class="reset-row"><span class="reset-btn" onclick="resetSection('s6')">重置本页勾选</span></div>
+    <div class="edit-bar"><span class="addrow-btn edit-toggle" onclick="toggleEdit()">✏️ 编辑 / 移动</span><span class="reset-btn edit-only" onclick="resetLayout()">↺ 还原默认内容</span></div>
     <h2 class="section-title">访谈时可以问的问题</h2>
     <div class="checklist" data-section="s6">
       <div class="check-item"><div class="check-row"><input type="checkbox" data-id="s6-1"><div class="txt"><span class="num">1.</span>Business Nature 详细内容<div class="lang-sub">Business Nature in details</div></div></div><textarea class="note-field" data-note-id="s6-1" rows="2"></textarea></div>
@@ -632,23 +653,22 @@ See you tomorrow! 😊
     if(label) label.textContent = checked + ' / ' + total;
   }
 
-  function initChecklists(){
-    var state = loadState();
-    document.querySelectorAll('.checklist input[type="checkbox"]').forEach(function(box){
-      var id = box.getAttribute('data-id');
-      if(state[id]){
-        box.checked = true;
-        box.closest('.check-item').classList.add('checked');
-      }
-      box.addEventListener('change', function(){
-        var st = loadState();
-        st[id] = box.checked;
-        saveState(st);
-        box.closest('.check-item').classList.toggle('checked', box.checked);
-        var section = box.closest('.checklist').getAttribute('data-section');
-        updateProgress(section);
-      });
+  function bindBox(box){
+    if(box._bound) return; box._bound=true;
+    var id=box.getAttribute('data-id');
+    var state=loadState();
+    if(state[id]){ box.checked=true; box.closest('.check-item').classList.add('checked'); }
+    box.addEventListener('change', function(){
+      var st = loadState();
+      st[id] = box.checked;
+      saveState(st);
+      box.closest('.check-item').classList.toggle('checked', box.checked);
+      var section = box.closest('.checklist').getAttribute('data-section');
+      updateProgress(section);
     });
+  }
+  function initChecklists(){
+    document.querySelectorAll('.checklist input[type="checkbox"]').forEach(bindBox);
     ['s2','s3','s6'].forEach(updateProgress);
   }
 
@@ -803,17 +823,19 @@ See you tomorrow! 😊
   function saveNotes(notes){
     localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
   }
-  function initNoteFields(){
+  function bindNote(inp){
+    if(inp._bound) return; inp._bound=true;
+    var id = inp.getAttribute('data-note-id');
     var notes = loadNotes();
-    document.querySelectorAll('.note-field').forEach(function(inp){
-      var id = inp.getAttribute('data-note-id');
-      if(notes[id]) inp.value = notes[id];
-      inp.addEventListener('input', function(){
-        var n = loadNotes();
-        n[id] = inp.value;
-        saveNotes(n);
-      });
+    if(notes[id]) inp.value = notes[id];
+    inp.addEventListener('input', function(){
+      var n = loadNotes();
+      n[id] = inp.value;
+      saveNotes(n);
     });
+  }
+  function initNoteFields(){
+    document.querySelectorAll('.note-field').forEach(bindNote);
   }
 
   function getItemText(item){
@@ -959,8 +981,161 @@ See you tomorrow! 😊
     document.querySelectorAll('.pane.print-include').forEach(function(p){ p.classList.remove('print-include'); p.classList.remove('print-last'); });
   });
 
+
+  /* ===== 可编辑 / 可移动 清单 ===== */
+  var LAYOUT_KEY = 'wsad_layout_v3';
+  var TOOLS_HTML = '<div class="edit-tools"><span class="et-btn" data-act="up">▲</span><span class="et-btn" data-act="down">▼</span><span class="et-btn del" data-act="del">🗑</span></div>';
+  var EDIT_SEL = '#pane1 h2.section-title, #pane2 h2.section-title, #pane5 h2.section-title';
+
+  function itemHTML(id, html, hasNote, isHead){
+    if(isHead) return '<div class="check-item sub-head"><div class="check-row"><div class="txt">'+html+'</div></div></div>';
+    return '<div class="check-item"><div class="check-row"><input type="checkbox" data-id="'+id+'"><div class="txt"><span class="num"></span>'+html+'</div></div>'+
+      (hasNote ? '<textarea class="note-field" data-note-id="'+id+'" rows="2"></textarea>' : '')+'</div>';
+  }
+  function itemsOf(cl){
+    return Array.prototype.filter.call(cl.children, function(el){ return el.classList.contains('check-item'); });
+  }
+  function renumberAll(){
+    document.querySelectorAll('.checklist').forEach(function(cl){
+      var k = 0;
+      itemsOf(cl).forEach(function(it){
+        if(it.classList.contains('sub-head')){ k = 0; return; }
+        k++;
+        var n = it.querySelector('.num'); if(n) n.textContent = k+'.';
+      });
+    });
+  }
+  function decorate(it){
+    var row = it.querySelector('.check-row');
+    if(row && !row.querySelector('.edit-tools')) row.insertAdjacentHTML('beforeend', TOOLS_HTML);
+    var num = it.querySelector('.num'); if(num) num.contentEditable = 'false';
+    if(document.body.classList.contains('edit-mode')){
+      var t = it.querySelector('.txt'); if(t) t.contentEditable = 'true';
+    }
+  }
+  function updateAllProgress(){ ['s2','s3','s6'].forEach(updateProgress); }
+
+  function saveLayout(){
+    var lists = [];
+    document.querySelectorAll('.checklist').forEach(function(cl){
+      var hd = cl.previousElementSibling;
+      var head = (hd && hd.classList.contains('section-title')) ? hd.innerHTML : null;
+      var items = itemsOf(cl).map(function(it){
+        var tx = it.querySelector('.txt').cloneNode(true);
+        var n = tx.querySelector('.num'); if(n) n.remove();
+        tx.removeAttribute('contenteditable');
+        var bx = it.querySelector('input[type="checkbox"]');
+        return {id: bx ? bx.getAttribute('data-id') : null, html: tx.innerHTML, note: !!it.querySelector('.note-field'), head: it.classList.contains('sub-head')};
+      });
+      lists.push({head: head, items: items});
+    });
+    try{ localStorage.setItem(LAYOUT_KEY, JSON.stringify({v:1, lists:lists})); }catch(e){}
+  }
+  var saveTimer = null;
+  function saveLayoutSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveLayout, 300); }
+
+  function applyLayout(){
+    var raw = null;
+    try{ raw = JSON.parse(localStorage.getItem(LAYOUT_KEY)); }catch(e){}
+    if(!raw || !raw.lists) return;
+    var cls = document.querySelectorAll('.checklist');
+    if(raw.lists.length !== cls.length) return;
+    raw.lists.forEach(function(L, i){
+      var cl = cls[i];
+      if(L.head !== null){
+        var hd = cl.previousElementSibling;
+        if(hd && hd.classList.contains('section-title')) hd.innerHTML = L.head;
+      }
+      cl.innerHTML = '';
+      L.items.forEach(function(d){ cl.insertAdjacentHTML('beforeend', itemHTML(d.id, d.html, d.note, d.head)); });
+    });
+  }
+
+  function setEditable(on){
+    document.querySelectorAll('.checklist .txt').forEach(function(t){ t.contentEditable = on ? 'true' : 'false'; });
+    document.querySelectorAll('.checklist .num').forEach(function(n){ n.contentEditable = 'false'; });
+    document.querySelectorAll('.checklist').forEach(function(cl){
+      var hd = cl.previousElementSibling;
+      if(hd && hd.classList.contains('section-title')) hd.contentEditable = on ? 'true' : 'false';
+    });
+  }
+  function toggleEdit(){
+    var on = !document.body.classList.contains('edit-mode');
+    document.body.classList.toggle('edit-mode', on);
+    setEditable(on);
+    document.querySelectorAll('.edit-toggle').forEach(function(b){ b.textContent = on ? '✅ 完成编辑' : '✏️ 编辑 / 移动'; });
+    if(!on) saveLayout();
+  }
+  function resetLayout(){
+    if(!confirm('还原成默认的内容和顺序？\n你编辑、新增、移动过的清单项目会被清除（客户回答记录不受影响）。')) return;
+    try{ localStorage.removeItem(LAYOUT_KEY); }catch(e){}
+    location.reload();
+  }
+
+  function setupEditing(){
+    document.querySelectorAll('.checklist .check-item').forEach(decorate);
+    document.querySelectorAll('.checklist').forEach(function(cl){
+      if(!cl.nextElementSibling || !cl.nextElementSibling.classList.contains('edit-add')){
+        cl.insertAdjacentHTML('afterend', '<div class="edit-add"><span class="addrow-btn" data-add="1">+ 加一项</span></div>');
+      }
+    });
+    renumberAll();
+
+    document.addEventListener('click', function(e){
+      var add = e.target.closest ? e.target.closest('[data-add]') : null;
+      if(add){
+        var cl = add.parentNode.previousElementSibling;
+        if(!cl || !cl.classList.contains('checklist')) return;
+        var id = 'c' + Date.now().toString(36) + Math.floor(Math.random()*1000);
+        var hasNote = cl.getAttribute('data-section') === 's6';
+        cl.insertAdjacentHTML('beforeend', itemHTML(id, '新项目（点此编辑）', hasNote));
+        var it = itemsOf(cl).pop();
+        bindBox(it.querySelector('input[type="checkbox"]'));
+        var nf = it.querySelector('.note-field'); if(nf) bindNote(nf);
+        decorate(it); renumberAll(); updateAllProgress(); saveLayout();
+        var t = it.querySelector('.txt');
+        try{ var r = document.createRange(); r.selectNodeContents(t); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); t.focus(); }catch(err){}
+        return;
+      }
+      var b = e.target.closest ? e.target.closest('.et-btn') : null;
+      if(!b) return;
+      var item = b.closest('.check-item');
+      var act = b.getAttribute('data-act');
+      if(act === 'up'){
+        var p = item.previousElementSibling;
+        if(p && p.classList.contains('check-item')) item.parentNode.insertBefore(item, p);
+      } else if(act === 'down'){
+        var n = item.nextElementSibling;
+        if(n && n.classList.contains('check-item')) item.parentNode.insertBefore(n, item);
+      } else if(act === 'del'){
+        if(!confirm('删除这一项？')) return;
+        item.remove();
+      }
+      renumberAll(); updateAllProgress(); saveLayout();
+    });
+
+    document.addEventListener('input', function(e){
+      var t = e.target;
+      if(t.closest && (t.closest('.checklist .txt') || t.closest('h2.section-title'))) saveLayoutSoon();
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && e.target.closest && e.target.closest('[contenteditable="true"]')){
+        e.preventDefault(); e.target.blur();
+      }
+    });
+    document.addEventListener('paste', function(e){
+      if(e.target.closest && e.target.closest('[contenteditable="true"]')){
+        e.preventDefault();
+        var text = (e.clipboardData || window.clipboardData).getData('text');
+        document.execCommand('insertText', false, text.replace(/\s*\n\s*/g,' '));
+      }
+    });
+  }
+
+  applyLayout();
   initChecklists();
   initNoteFields();
+  setupEditing();
   attachMarginCalc();
   attachShareCalc();
   attachNumberFormatting();
