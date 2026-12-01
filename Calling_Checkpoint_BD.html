@@ -51,12 +51,21 @@
   .msg{font-size:12px;color:var(--ok);min-height:16px;margin-top:6px}
   h2{font-size:15px;margin:0 0 10px}
   .ctr .cf{font-size:11px;color:var(--mid);font-weight:600}
+  .teambar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+  .tbtn{font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:20px;border:1.5px solid #cbd5e1;background:#fff;color:var(--mut);cursor:pointer}
+  .tbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .tname{font-size:14px;font-weight:700;color:#fff;background:var(--acc);padding:3px 10px;border-radius:6px;vertical-align:middle}
   .ok{color:var(--ok)}.mid{color:var(--mid)}.low{color:var(--low)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Calling Checkpoint Card</h1>
+  <div class="teambar">
+    <span class="note">Team:</span>
+    <button class="tbtn" data-team="academy">ACADEMY Team</button>
+    <button class="tbtn" data-team="bd">BD Team</button>
+  </div>
+  <h1>Calling Checkpoint Card <span id="teamName" class="tname"></span></h1>
   <div class="sub">YYC Business Advisory · Sales Team · Daily calling tracker</div>
 
   <div class="card">
@@ -111,10 +120,20 @@
 </div>
 
 <script>
-const METRICS=[["att","Number of Attempt Call"],["eff","Effective Call"],["wsap","WSAP Registration"],["wsad","WSAD Set"]];
-const SHORT={att:"Attempt Call",eff:"Effective Call",wsap:"WSAP Reg.",wsad:"WSAD Set"};
+// ---- Team set-up (slot keys stay att/eff/wsap/wsad; labels and targets change per team) ----
+const TEAMS={
+  academy:{label:"ACADEMY Team",color:"#1d4ed8",soft:"#eff6ff",dark:"#1e40af",dayKey:"cc_day_",tKey:"cc_targets",
+    metrics:[["att","Number of Attempt Call"],["eff","Effective Call"],["wsap","WSAP Registration"],["wsad","WSAD Set"]],
+    short:{att:"Attempt Call",eff:"Effective Call",wsap:"WSAP Reg.",wsad:"WSAD Set"},
+    def:[{att:17,eff:8,wsap:2,wsad:0},{att:17,eff:8,wsap:2,wsad:0},{att:17,eff:8,wsap:2,wsad:0},{att:24,eff:11,wsap:2,wsad:1}]},
+  bd:{label:"BD Team",color:"#0f766e",soft:"#f0fdfa",dark:"#115e59",dayKey:"cc_bd_day_",tKey:"cc_bd_targets",
+    metrics:[["att","Number of Attempt Call"],["eff","Effective Call"],["wsap","Quotation Issued"],["wsad","Appointment Set"]],
+    short:{att:"Attempt Call",eff:"Effective Call",wsap:"Quotation",wsad:"Appointment"},
+    def:[{att:17,eff:8,wsap:1,wsad:1},{att:17,eff:8,wsap:1,wsad:1},{att:17,eff:8,wsap:1,wsad:0},{att:24,eff:11,wsap:1,wsad:1}]}
+};
+let team="academy",TM,METRICS,SHORT,DEF_T;
 const SCHED=[
- {t:"11.00am – 12.00pm",type:"call",s:0,name:"Session 1 – Calling"},
+ {t:"11.00am – 12.30pm",type:"call",s:0,name:"Session 1 – Calling"},
  {t:"12.30pm",type:"rev",name:"Review & preparation for next calling session"},
  {t:"1.00pm – 2.00pm",type:"brk",name:"Lunch time"},
  {t:"2.00pm – 2.30pm",type:"lead",name:"Review session with Leader"},
@@ -127,16 +146,15 @@ const SCHED=[
  {t:"8.30pm",type:"rev",name:"Review & conclusion of the day"}
 ];
 const TAGS={call:["t-call","CALLING"],rev:["t-rev","REVIEW"],brk:["t-brk","BREAK"],lead:["t-lead","WITH LEADER"]};
-const DEF_T=[{att:17,eff:8,wsap:2,wsad:0},{att:17,eff:8,wsap:2,wsad:0},{att:17,eff:8,wsap:2,wsad:0},{att:24,eff:11,wsap:2,wsad:1}];
 
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null}}
 function $(id){return document.getElementById(id)}
 const today=new Date();const iso=new Date(today.getTime()-today.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let targets=ls("cc_targets")||JSON.parse(JSON.stringify(DEF_T));
+let targets;
 let editing=false;let st;
 function blank(){return{rep:ls("cc_rep")||"",act:[0,1,2,3].map(()=>({att:0,eff:0,wsap:0,wsad:0})),notes:{},mgrOk:false,mgrName:"",mgrTime:"",mgrNote:"",savedAt:""}}
-function load(d){st=ls("cc_day_"+d)||blank();}
-function store(){ls("cc_day_"+$("date").value,st);ls("cc_rep",st.rep);ls("cc_targets",targets);}
+function load(d){st=ls(TM.dayKey+d)||blank();}
+function store(){ls(TM.dayKey+$("date").value,st);ls("cc_rep",st.rep);ls(TM.tKey,targets);}
 function changed(){store();$("savedAt").textContent=st.savedAt?`Last saved: ${st.savedAt} · unsaved changes`:"Not saved yet – tap Save when done.";}
 function tot(src,k){return src.reduce((a,x)=>a+(+x[k]||0),0)}
 function cls(p){return p>=100?"ok":p>=60?"mid":"low"}
@@ -192,14 +210,25 @@ $("tl").addEventListener("input",e=>{
 $("editT").onclick=()=>{editing=!editing;$("editT").textContent=editing?"Done":"Edit targets";$("editT").classList.toggle("pri",editing);$("editNote").style.display=editing?"block":"none";renderTL();};
 ["rep","mgrName","mgrTime","mgrNote"].forEach(id=>$(id).addEventListener("input",e=>{st[id]=e.target.value;changed();}));
 $("mgrOk").onchange=e=>{st.mgrOk=e.target.checked;changed();};
-$("date").value=iso;load(iso);
+function setTeam(t){
+  team=TEAMS[t]?t:"academy";TM=TEAMS[team];METRICS=TM.metrics;SHORT=TM.short;DEF_T=TM.def;
+  targets=ls(TM.tKey)||JSON.parse(JSON.stringify(DEF_T));
+  document.documentElement.style.setProperty("--acc",TM.color);
+  $("teamName").textContent=TM.label;document.title="Calling Checkpoint – "+TM.label;
+  document.querySelectorAll(".tbtn").forEach(b=>b.classList.toggle("on",b.dataset.team===team));
+  ls("cc_team",team);
+}
+document.querySelectorAll(".tbtn").forEach(b=>b.onclick=()=>{if(b.dataset.team===team)return;
+  if(editing){editing=false;$("editT").textContent="Edit targets";$("editT").classList.remove("pri");$("editNote").style.display="none";}
+  setTeam(b.dataset.team);load($("date").value);renderAll();$("msg").className="msg";$("msg").textContent="Switched to "+TM.label+".";});
+$("date").value=iso;setTeam(ls("cc_team")||"academy");load(iso);
 $("date").onchange=e=>{load(e.target.value);renderAll();};
 
 function stamp(){const d=new Date();let h=d.getHours(),m=String(d.getMinutes()).padStart(2,"0");const ap=h>=12?"pm":"am";h=h%12||12;return `${$("date").value} ${h}.${m}${ap}`}
 $("saveBtn").onclick=()=>{
   if(!st.rep.trim()){$("msg").className="msg low";$("msg").textContent="Please key in your name before saving.";$("rep").focus();return;}
   st.savedAt=stamp();store();
-  const ok=ls("cc_day_"+$("date").value);
+  const ok=ls(TM.dayKey+$("date").value);
   $("msg").className="msg";$("msg").textContent=ok?"Saved ✓":"Saved for this visit only – this browser is blocking storage, so download the image to keep a copy.";
   $("savedAt").textContent=`Last saved: ${st.savedAt}`;
 };
@@ -210,7 +239,7 @@ $("reset").onclick=()=>{
   const rep=st.rep;st=blank();st.rep=rep;store();renderAll();confirmReset=false;$("reset").textContent="Clear today's card";$("msg").className="msg";$("msg").textContent="Card cleared.";
 };
 $("copy").onclick=async()=>{
-  const P=plan();const L=[`*Calling Checkpoint* – ${st.rep||"(name)"} – ${$("date").value}`,""];
+  const P=plan();const L=[`*Calling Checkpoint (${TM.label})* – ${st.rep||"(name)"} – ${$("date").value}`,""];
   SCHED.filter(x=>x.type==="call").forEach(x=>{
     L.push(`${x.name.replace(" – Calling","")} (${x.t})`);
     L.push(METRICS.map(([k])=>`${SHORT[k]}: ${st.act[x.s][k]}/${P.s[x.s][k].t}`).join(" | "));
@@ -237,15 +266,15 @@ function drawCard(){
   H+=150;
   const R=2;c.width=W*R;c.height=H*R;x.scale(R,R);
   x.fillStyle="#fff";x.fillRect(0,0,W,H);
-  x.fillStyle="#1d4ed8";x.fillRect(0,0,W,12);
-  let y=70;x.fillStyle="#1f2933";x.font=`bold 40px ${F}`;x.fillText("Calling Checkpoint Card",PAD,y);
+  x.fillStyle=TM.color;x.fillRect(0,0,W,12);
+  let y=70;x.fillStyle="#1f2933";x.font=`bold 40px ${F}`;x.fillText("Calling Checkpoint Card",PAD,y);const tw=x.measureText("Calling Checkpoint Card").width;x.font=`bold 22px ${F}`;const lw=x.measureText(TM.label).width+28;x.fillStyle=TM.color;x.fillRect(PAD+tw+18,y-30,lw,38);x.fillStyle="#fff";x.fillText(TM.label,PAD+tw+32,y-4);
   y+=40;x.font=`22px ${F}`;x.fillStyle="#6b7280";x.fillText("YYC Business Advisory · Sales Team",PAD,y);
   y+=48;x.fillStyle="#1f2933";x.font=`bold 26px ${F}`;x.fillText(`${st.rep||"(name)"}`,PAD,y);
   x.font=`24px ${F}`;x.textAlign="right";x.fillText($("date").value,W-PAD,y);x.textAlign="left";
   y+=32;
   // header
   x.fillStyle="#e5e7eb";x.fillRect(PAD,y,W-2*PAD,56);x.fillStyle="#1f2933";x.font=`bold 20px ${F}`;
-  ["Session","Attempt Call","Effective Call","WSAP Reg.","WSAD Set"].forEach((h,i)=>{x.textAlign=i?"center":"left";x.fillText(h,i?cols[i]+cw[i]/2:cols[0]+14,y+36)});
+  ["Session",...METRICS.map(([k])=>SHORT[k])].forEach((h,i)=>{x.textAlign=i?"center":"left";x.fillText(h,i?cols[i]+cw[i]/2:cols[0]+14,y+36)});
   y+=56;
   SCHED.filter(s=>s.type==="call").forEach(s=>{
     x.strokeStyle="#e5e7eb";x.beginPath();x.moveTo(PAD,y+84);x.lineTo(W-PAD,y+84);x.stroke();
@@ -257,14 +286,14 @@ function drawCard(){
     y+=84;
   });
   // daily total
-  x.fillStyle="#eff6ff";x.fillRect(PAD,y,W-2*PAD,70);x.textAlign="left";x.fillStyle="#1e40af";x.font=`bold 22px ${F}`;x.fillText("DAILY TOTAL",cols[0]+14,y+43);
+  x.fillStyle=TM.soft;x.fillRect(PAD,y,W-2*PAD,70);x.textAlign="left";x.fillStyle=TM.dark;x.font=`bold 22px ${F}`;x.fillText("DAILY TOTAL",cols[0]+14,y+43);
   METRICS.forEach(([k],j)=>{const a=tot(st.act,k),t=tot(targets,k),cx=cols[j+1]+cw[j+1]/2;x.textAlign="center";x.font=`bold 28px ${F}`;x.fillStyle="#1f2933";x.fillText(`${a} / ${t}`,cx,y+45)});
   y+=70;
   x.textAlign="left";x.fillStyle="#1f2933";x.font=`bold 22px ${F}`;x.fillText("Achievement",cols[0]+14,y+40);
   METRICS.forEach(([k],j)=>{const a=tot(st.act,k),t=tot(targets,k),p=t?Math.round(a/t*100):0,cx=cols[j+1]+cw[j+1]/2;x.textAlign="center";x.font=`bold 26px ${F}`;x.fillStyle=!t?"#1f2933":p>=100?"#15803d":p>=60?"#b45309":"#b91c1c";x.fillText(t?p+"%":"–",cx,y+40)});
   y+=60+30;
   if(notes.length){x.textAlign="left";x.fillStyle="#1f2933";x.font=`bold 24px ${F}`;x.fillText("Remarks & notes",PAD,y);y+=20;
-    notes.forEach(n=>{y+=30;x.font=`bold 19px ${F}`;x.fillStyle="#1e40af";x.fillText(n.h,PAD,y);x.font=`20px ${F}`;x.fillStyle="#1f2933";n.lines.forEach(l=>{y+=28;x.fillText(l,PAD+20,y)});y+=14});
+    notes.forEach(n=>{y+=30;x.font=`bold 19px ${F}`;x.fillStyle=TM.dark;x.fillText(n.h,PAD,y);x.font=`20px ${F}`;x.fillStyle="#1f2933";n.lines.forEach(l=>{y+=28;x.fillText(l,PAD+20,y)});y+=14});
     y+=20;}
   x.strokeStyle="#cbd5e1";x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();y+=40;
   x.textAlign="left";x.font=`bold 22px ${F}`;x.fillStyle=st.mgrOk?"#15803d":"#6b7280";
@@ -275,7 +304,7 @@ function drawCard(){
 }
 $("imgBtn").onclick=()=>{
   const c=drawCard();const url=c.toDataURL("image/png");
-  const name=`Calling_Checkpoint_${(st.rep||"rep").trim().replace(/\s+/g,"_")}_${$("date").value}.png`;
+  const name=`Calling_Checkpoint_${team==="bd"?"BD":"Academy"}_${(st.rep||"rep").trim().replace(/\s+/g,"_")}_${$("date").value}.png`;
   $("pimg").src=url;$("preview").style.display="block";
   try{const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){}
   $("msg").className="msg";$("msg").textContent="Image created: "+name;
