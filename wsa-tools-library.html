@@ -306,6 +306,8 @@
     <span class="sep"></span>
     <button id="dbThin" type="button">Thin</button>
     <button id="dbThick" type="button">Thick</button>
+    <button id="dbPen" type="button" class="on">✏️ Pen</button>
+    <button id="dbHl" type="button">🖍 Highlight</button>
     <button id="dbText" type="button">🅣 Type</button>
     <button id="dbEraser" type="button">🧽 Eraser</button>
     <button id="dbUndo" type="button">↶ Undo</button>
@@ -392,13 +394,16 @@
   });
   [].forEach.call(bar.querySelectorAll('.sw'),function(b){b.onclick=function(){
     [].forEach.call(bar.querySelectorAll('.sw'),function(x){x.classList.remove('on');});
-    b.classList.add('on'); color=b.getAttribute('data-c'); eraser=false; document.getElementById('dbEraser').classList.remove('on');};});
+    b.classList.add('on'); color=b.getAttribute('data-c'); if(color!=='hl')lastPen=color; setText(false); document.getElementById('dbPen').classList.toggle('on',color!=='hl'); document.getElementById('dbHl').classList.toggle('on',color==='hl'); eraser=false; document.getElementById('dbEraser').classList.remove('on');};});
   document.getElementById('dbThin').onclick=function(){width=2;};
   document.getElementById('dbThick').onclick=function(){width=7;};
-  var tb=document.getElementById('dbText');
-  tb.onclick=function(){textMode=!textMode;tb.classList.toggle('on',textMode);if(textMode){eraser=false;eb.classList.remove('on');}};
+  var tb=document.getElementById('dbText'), lastPen='#e53935';
+  document.getElementById('dbPen').onclick=function(){
+    var s=bar.querySelector('.sw[data-c="'+lastPen+'"]')||bar.querySelector('.sw'); s.click();};
+  document.getElementById('dbHl').onclick=function(){bar.querySelector('.sw[data-c="hl"]').click();setText(false);};
+  tb.onclick=function(){document.getElementById('dbPen').classList.toggle('on',textMode);textMode=!textMode;tb.classList.toggle('on',textMode);if(textMode){eraser=false;eb.classList.remove('on');}};
   var eb=document.getElementById('dbEraser');
-  eb.onclick=function(){eraser=!eraser;eb.classList.toggle('on',eraser);if(eraser){textMode=false;tb.classList.remove('on');}};
+  eb.onclick=function(){document.getElementById('dbPen').classList.toggle('on',eraser);eraser=!eraser;eb.classList.toggle('on',eraser);if(eraser){textMode=false;tb.classList.remove('on');}};
   document.getElementById('dbUndo').onclick=function(){var d=active();if(d){d.strokes.pop();redraw(d);save();}};
   document.getElementById('dbClear').onclick=function(){var d=active();if(d&&d.strokes.length&&confirm('Clear everything on this page?')){d.strokes=[];redraw(d);save();}};
 })();
