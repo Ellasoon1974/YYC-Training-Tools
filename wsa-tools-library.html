@@ -349,17 +349,28 @@
     ['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(){if(cur){cur=null;save();}});});
   });
   var textMode=false;
+  function hitText(d,c,e){
+    var q=pt(e,c), cw=d.pane.clientWidth||1, x=d.ctx;
+    for(var i=d.strokes.length-1;i>=0;i--){var s=d.strokes[i]; if(!s.txt) continue;
+      x.save(); x.font='600 '+s.fs+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;';
+      var ls=s.txt.split('\n'), w=0; ls.forEach(function(l){w=Math.max(w,x.measureText(l).width);}); x.restore();
+      var pad=12/cw, x0=s.pts[0][0], y0=s.pts[0][1], x1=x0+Math.max(w,140)/cw, y1=y0+ls.length*s.fs*1.25/cw;
+      if(q[0]>=x0-pad&&q[0]<=x1+pad&&q[1]>=y0-pad&&q[1]<=y1+pad) return i;
+    } return -1;
+  }
   function startText(d,c,e){
     var old=d.pane.querySelector('.draw-input'); if(old){old.blur();}
-    var p=pt(e,c), fs=14+width*3, col=(color==='hl')?'#111111':color;
+    var p=pt(e,c), fs=14+width*3, col=(color==='hl')?'#111111':color, pre='';
+    var hi=hitText(d,c,e);
+    if(hi>=0){var s0=d.strokes.splice(hi,1)[0]; p=s0.pts[0]; fs=s0.fs; col=s0.color; pre=s0.txt; redraw(d);}
     var inp=document.createElement('textarea'); inp.className='draw-input'; inp.rows=1;
     inp.style.cssText='position:absolute;z-index:9;left:'+(p[0]*100)+'%;top:'+(p[1]*c.getBoundingClientRect().width)+'px;min-width:140px;font:600 '+fs+'px/'+(fs*1.25)+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:'+col+';background:rgba(255,255,200,.7);border:1px dashed #888;padding:0;margin:0;outline:none;resize:both;overflow:hidden;';
-    d.pane.appendChild(inp);
+    d.pane.appendChild(inp); inp.value=pre;
     inp.oninput=function(){inp.style.height='auto';inp.style.height=inp.scrollHeight+'px';};
     var done=false;
     inp.onblur=function(){ if(done)return; done=true; var t=inp.value.replace(/\s+$/,''); inp.remove();
       if(t){d.strokes.push({txt:t,color:col,fs:fs,a:1,pts:[p]});redraw(d);save();} };
-    setTimeout(function(){inp.focus();},0);
+    setTimeout(function(){inp.focus();inp.oninput();var n=inp.value.length;try{inp.setSelectionRange(n,n);}catch(e){}},0);
   }
   function pt(e,c){var r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width];}
   var pend=null;
